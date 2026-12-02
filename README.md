@@ -329,7 +329,7 @@ Many of these were first written for ARTEX ([where each one went](frameworks/art
 | [`waf/`](waf) | Cloudflare, AWS WAF and Azure WAF rules built from [`waf/signatures.yaml`](waf/signatures.yaml) and the CSV. The [README](waf/README.md) covers when a WAF helps and how to deploy |
 | [`exposure/`](exposure) | Addresses where one of these consoles answers on the internet, with the fingerprint that found each one. A record of what is exposed, kept out of the feeds above. `tools/exposure_snapshot.py` rebuilds it |
 | [`tools/`](tools) | Feed builder, WAF builder, release file builder, Sigma converter and validator |
-| [`docs/`](docs) | [Adding a framework](docs/adding-a-framework.md) |
+| [`docs/`](docs) | [Adding a framework](docs/adding-a-framework.md), and [TLS fingerprints of the HTTP clients the frameworks use](docs/tls-client-fingerprints.md), which is reference data with no rules |
 
 Each framework folder also has a Zeek intel file and Suricata address rules, generated from the same CSV.
 
@@ -369,6 +369,7 @@ Up to 2.11.1 the first file held every rule. It now holds the high and medium co
 - **From source.** A signature string comes from the framework's code at a named commit, or from a report that published it. `source-code-signals.md` gives the file and line.
 - **From reports.** Every indicator names the report it came from, and each value was checked against that report.
 - **Tested.** Each Suricata rule has a test flow and a near miss. Sigma rules are run against test events, and hunts and analytics rules against sample rows in Microsoft's Kusto emulator, where cases have been written: [`tests/sigma/`](tests/sigma) and [`tests/kql/`](tests/kql) have the formats, and new cases are welcome. Every KQL query is parsed with Microsoft's parser and its columns checked. The Zeek packages run against test captures. CI runs the validator and the Suricata, Sigma and KQL tests on every push.
+- **Measured, and not turned into rules: TLS fingerprints.** The JA3 and JA4 of the HTTP client libraries the frameworks are built on were recorded in [`lab/tls-fingerprints/`](lab/tls-fingerprints) and checked against Wireshark and Suricata. They name the TLS library and not the framework, so no rule is built from them: [the table and the reasoning](docs/tls-client-fingerprints.md).
 - **Read from code, not run.** Most framework rules come from reading the framework's code at a named commit. The framework itself was not run, so those rules have not been seen to fire on its real traffic.
 - **Run on real data, once.** Version 2.7.0 was run over 30 days of production telemetry to remove rules that could not fire and to quiet rules that were noisy. That release had 280 Suricata rules, 64 Sigma rules and 69 hunts. Most of today's rules were added after it and have not been run on production data.
 
@@ -411,6 +412,7 @@ python3 tests/sigma/run_tests.py                       # Sigma rules against tes
 python3 tests/kql/run_tests.py                         # hunts and analytics against sample rows; needs the Kusto emulator
 lab/lab.sh up && lab/lab.sh test                       # Splunk and Elastic in Docker, every rule against test events: lab/README.md
 python3 tools/convert.py                               # regenerate generated/
+python3 tools/build_tls_table.py                       # regenerate the TLS fingerprint table and docs/tls-client-fingerprints.md
 python3 tools/build_waf.py                             # regenerate waf/
 python3 tests/waf/run_tests.py                         # offline checks of the WAF rules on every platform
 python3 tools/build_release.py                         # build the release downloads into dist/
