@@ -19,7 +19,7 @@ param challengeAction string = 'Log'
 @description('Action for opt-in rules (WSUS services from the internet)')
 param optInAction string = 'Log'
 
-@description('Priority of the first rule; the 19 rules take the next 18 numbers. Application Gateway priorities run 1 to 100')
+@description('Priority of the first rule; the 20 rules take the next 19 numbers. Application Gateway priorities run 1 to 100')
 param basePriority int = 50
 
 @description('Region of the Application Gateway')
@@ -209,6 +209,38 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
           {
             matchVariables: [
               {
+                variableName: 'RequestUri'
+              }
+            ]
+            operator: 'BeginsWith'
+            matchValues: [
+              '/.claude/.credentials.json'
+              '/.config/claude/.credentials.json'
+              '/.claude/settings.json'
+              '/.claude/settings.local.json'
+              '/.claude/mcp.json'
+              '/.mcp.json'
+              '/.cursor/mcp.json'
+              '/.cursor/mcp_config.json'
+              '/.vscode/mcp.json'
+              '/.mcp/config.json'
+            ]
+            transforms: [
+              'UrlDecode'
+            ]
+          }
+        ]
+        priority: basePriority + 6
+        action: blockAction
+      }
+      {
+        name: 'TdProbeMarkers3'
+        ruleType: 'MatchRule'
+        state: 'Enabled'
+        matchConditions: [
+          {
+            matchVariables: [
+              {
                 variableName: 'RequestHeaders'
                 selector: 'X-ARTX-KEY'
               }
@@ -220,11 +252,11 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             transforms: []
           }
         ]
-        priority: basePriority + 6
+        priority: basePriority + 7
         action: blockAction
       }
       {
-        name: 'TdProbeMarkers3'
+        name: 'TdProbeMarkers4'
         ruleType: 'MatchRule'
         state: 'Enabled'
         matchConditions: [
@@ -242,7 +274,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             transforms: []
           }
         ]
-        priority: basePriority + 7
+        priority: basePriority + 8
         action: blockAction
       }
       {
@@ -268,7 +300,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             ]
           }
         ]
-        priority: basePriority + 8
+        priority: basePriority + 9
         action: blockAction
       }
       {
@@ -293,7 +325,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             transforms: []
           }
         ]
-        priority: basePriority + 9
+        priority: basePriority + 10
         action: blockAction
       }
       {
@@ -314,7 +346,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             transforms: []
           }
         ]
-        priority: basePriority + 10
+        priority: basePriority + 11
         action: blockAction
       }
       {
@@ -340,7 +372,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             ]
           }
         ]
-        priority: basePriority + 11
+        priority: basePriority + 12
         action: challengeAction
       }
       {
@@ -365,7 +397,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             ]
           }
         ]
-        priority: basePriority + 12
+        priority: basePriority + 13
         action: challengeAction
       }
       {
@@ -485,7 +517,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             transforms: []
           }
         ]
-        priority: basePriority + 13
+        priority: basePriority + 14
         action: challengeAction
       }
       {
@@ -544,7 +576,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             transforms: []
           }
         ]
-        priority: basePriority + 14
+        priority: basePriority + 15
         action: challengeAction
       }
       {
@@ -566,7 +598,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             transforms: []
           }
         ]
-        priority: basePriority + 15
+        priority: basePriority + 16
         action: 'Log'
       }
       {
@@ -591,7 +623,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             transforms: []
           }
         ]
-        priority: basePriority + 16
+        priority: basePriority + 17
         action: 'Log'
       }
       {
@@ -614,7 +646,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             ]
           }
         ]
-        priority: basePriority + 17
+        priority: basePriority + 18
         action: 'Log'
       }
       {
@@ -640,7 +672,7 @@ resource policy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolic
             ]
           }
         ]
-        priority: basePriority + 18
+        priority: basePriority + 19
         action: optInAction
       }
     ]
