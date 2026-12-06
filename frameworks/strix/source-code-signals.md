@@ -35,7 +35,7 @@ Strix ([usestrix/strix](https://github.com/usestrix/strix), PyPI `strix-agent`, 
 | Container | `ghcr.io/usestrix/strix-sandbox` with label `strix-run-id`, running `caido-cli ... --allow-guests` | Config (image), code (label) |
 | Files | `strix_runs/<run>/` with the report files above | Code |
 | Telemetry | DNS and TLS to `strix.gateway.scarf.sh` and `us.i.posthog.com` on every scan, and a `finding_reported` call per finding | Config (`STRIX_TELEMETRY=false`) |
-| Model traffic | Whatever `STRIX_LLM` points at: OpenRouter for GLM 5.2 and DeepSeek v4 Pro in the Gambit case | Config |
+| Model traffic | Whatever `STRIX_LLM` points at. Supported gateways receive the pair `HTTP-Referer: https://strix.ai` and `X-Title: Strix`. The root-agent prompt exposes the combined `create_agent`, `wait_for_agents` and `finish_scan` orchestration schema | `strix/config/models.py:887-920`, `strix/agents/prompts/system_prompt.jinja:1-67` | Code |
 
 ## An exposed results viewer
 

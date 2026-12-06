@@ -462,6 +462,12 @@ def define_cases(work):
          client="int", server="ext")
     http("strix results viewer", [3805010], get("/"), client="int", response=ok("<html><head><title>Strix Results</title></head></html>"))
     http("strix agent steering api", [3805011], post("/api/agents/steer", '{"message":"focus on checkout"}'), client="int")
+    strix_headers = "HTTP-Referer: https://strix.ai\r\nX-Title: Strix\r\n"
+    http("strix model attribution header pair", [3805020], post("/v1/chat/completions", '{"model":"test"}', headers=strix_headers), client="int", server="ext")
+    http("near miss: strix model title without referer", [], post("/v1/chat/completions", '{"model":"test"}', headers="X-Title: Strix\r\n"), client="int", server="ext")
+    strix_tools = '{"tools":[{"name":"create_agent"},{"name":"wait_for_agents"},{"name":"finish_scan"}]}'
+    http("strix root-agent orchestration schema", [3805021], post("/v1/chat/completions", strix_tools), client="int", server="ext")
+    http("near miss: incomplete strix orchestration schema", [], post("/v1/chat/completions", strix_tools.replace('{"name":"finish_scan"}', '{"name":"submit_report"}')), client="int", server="ext")
 
     # ---- Hermes and the Carbonato Docker worm
     create = '{"Image":"alpine:latest","Cmd":["sh","-c","sleep 9999"],"HostConfig":{"Privileged":true,"Binds":["/:/host"],"PidMode":"host"}}'
