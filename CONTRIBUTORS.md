@@ -4,6 +4,7 @@ Thank you to everyone outside the maintainers whose pull requests are merged her
 
 | Contributor | Contribution |
 | --- | --- |
+| [cport1](https://github.com/cport1) (Chris Portscheller) | Strix model gateway attribution headers and root-agent tool schema rules for Suricata ([#82](https://github.com/ThreatDefence/agentic-attack-detections/pull/82)) |
 | [jwindley](https://github.com/jwindley) | Splunk searches listed under Detections in Enterprise Security 8 ([#76](https://github.com/ThreatDefence/agentic-attack-detections/pull/76)) |
 | [jusso-dev](https://github.com/jusso-dev) (Justin Middler) | General intrusion rules for AdaptixC2, VShell/SNOWLIGHT and FRP/NPS ([#70](https://github.com/ThreatDefence/agentic-attack-detections/pull/70)) |
 | [shiwng](https://github.com/shiwng) | Renamed ARTEX consoles matched by title ending, and the Hermes sign-in page ([#29](https://github.com/ThreatDefence/agentic-attack-detections/pull/29)) |
