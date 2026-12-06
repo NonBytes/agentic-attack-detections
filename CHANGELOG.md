@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Strix model traffic, where it is decrypted.** Two Suricata rules for a TLS-inspecting proxy, AI gateway or local model server: the header pair `HTTP-Referer: https://strix.ai` and `X-Title: Strix` that Strix adds to every model request it sends through OpenRouter or the Vercel AI Gateway (3805020, High), and a model request that lists Strix's root-agent tools `create_agent`, `wait_for_agents` and `finish_scan` together (3805021, High). Both have a test case and a near miss. Contributed by [cport1](https://github.com/cport1) in [#82](https://github.com/ThreatDefence/agentic-attack-detections/pull/82).
+
 ## 2.14.0, December 6, 2026
 
 Microsoft's, Google's and CISA's November reports are now covered: three hunts built on Microsoft's ARTEX thresholds, a folder for `exploit_agent`, and one rule per platform for three ATT&CK tactics on one host, account or address within 15 minutes. New rules catch probes for AI assistant files, MCP servers and model endpoints, and attack tools served or called over MCP whatever the server is called. The Splunk app works in Enterprise Security 7 and 8, the Zeek package loads the framework scripts, console fingerprints survive a rename, and there is a setup for Security Onion and a link to the Wazuh rules SOCFortress built from this repository.
