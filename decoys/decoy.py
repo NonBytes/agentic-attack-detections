@@ -6,6 +6,7 @@
     python3 decoy.py plant --event-hub <ns>/<hub>      # for Splunk or Elastic: decoy logs to the hub they read, no Sentinel
     python3 decoy.py remove -w <workspace> -g <rg>      # delete everything the plant step created
     python3 decoy.py export --splunk decoy_assets.csv --elastic decoy-assets.ndjson   # the same list for Splunk and Elastic
+    python3 decoy.py export --elastalert rules/         # ElastAlert rules for OpenSearch, with the decoys filled in
     python3 decoy.py pools > pools.json                 # the word pools, to edit and pass back with --pools
 
 What a set holds:
@@ -873,9 +874,644 @@ LOOKUP_FIELDS = ["decoy_key", "decoy_kind", "decoy_id", "chain_id", "decoy_name"
 ELASTIC_INDEX = "decoy-assets"
 
 
+# ---------- ElastAlert for OpenSearch ----------
+#
+# ElastAlert has no lookup join, so `export --elastalert` writes the decoys into the rules themselves: one rule file per
+# decoy and rule, which carries the decoy's id and chain in every alert. The templates below say what each rule reads
+# in words of its own (category, signin_upn, caller...). A settings file turns those words into index patterns and
+# field names, so one file fits a pipeline and no rule needs changing when a decoy is added.
+
+# BEGIN ELASTALERT TEMPLATES. Written by decoys/build.py from decoys/elastalert/ and the Sentinel rules. Do not edit here.
+ELASTALERT = json.loads(r"""
+{
+ "rules": {
+  "honey-application-sign-in": {
+   "decoys": [
+    {
+     "field": "signin_app_id",
+     "kind": "entra_app"
+    }
+   ],
+   "description": "A service principal sign-in used a honey application planted by decoys/decoy.py. Its client secret exists only in the honey documents, and the application has no permissions, so a success means someone read a document and used what was in it. A failure means someone has the client ID and is guessing. Find what else the source address did. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Sign-in as a honey application",
+   "query_key": "azure_ip",
+   "severity": "High",
+   "sources": [
+    "signin"
+   ],
+   "techniques": [
+    "T1078.004",
+    "T1552.001"
+   ],
+   "where": [
+    {
+     "is": [
+      "category",
+      "ServicePrincipalSignInLogs",
+      "SignInLogs",
+      "NonInteractiveUserSignInLogs"
+     ]
+    }
+   ]
+  },
+  "honey-aws-key-used": {
+   "decoys": [
+    {
+     "field": "aws_access_key",
+     "kind": "aws_access_key"
+    }
+   ],
+   "description": "A call to AWS was made with a honey access key planted by decoys/decoy.py. The key exists only in the honey documents and decoy files, and its user has a policy that denies everything, so every call fails except sts get-caller-identity, which key scanners use to test what they found. Any call means someone took the key from where it was left. The DecoyId names the key; if each decoy file got its own key, it also names the file that leaked. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Use of a honey AWS access key",
+   "query_key": "aws_ip",
+   "severity": "High",
+   "sources": [
+    "cloudtrail"
+   ],
+   "techniques": [
+    "T1552.001",
+    "T1078.004"
+   ],
+   "where": []
+  },
+  "honey-aws-user-changed": {
+   "decoys": [
+    {
+     "field": "aws_target_user",
+     "kind": "aws_iam_user"
+    }
+   ],
+   "description": "An IAM call changed a honey AWS user planted by decoys/decoy.py more than an hour after it was planted: a new access key, a policy attached or removed, a group added, a login profile created, or the user deleted. Nobody has a reason to touch this user, and an intruder holding its key may try to lift the deny-all policy or mint a fresh key. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Honey AWS user changed",
+   "planter": "after_planting",
+   "query_key": "aws_ip",
+   "severity": "High",
+   "sources": [
+    "cloudtrail"
+   ],
+   "techniques": [
+    "T1098.001"
+   ],
+   "where": [
+    {
+     "is": [
+      "aws_service",
+      "iam.amazonaws.com"
+     ]
+    },
+    {
+     "not": {
+      "starts": [
+       "aws_action",
+       "Get",
+       "List"
+      ]
+     }
+    }
+   ]
+  },
+  "honey-canary-secret-read": {
+   "decoys": [
+    {
+     "below": true,
+     "field": "keyvault_item",
+     "kind": "azure_keyvault_secret"
+    }
+   ],
+   "description": "Someone read, or tried to read, a canary secret that decoys/decoy.py wrote into one of your own key vaults. The vault is real and busy, but nothing you run asks for this secret by name: it was added for this alert. A read means someone listed the vault and pulled secrets that looked useful, which is what an intruder or an attacking agent does with a stolen identity. Caller says which identity it was. Configuration loaders that read every secret in a vault (such as AddAzureKeyVault in .NET) also read it; exclude their identities here once you know them. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Canary secret read in a key vault",
+   "planter": "not_planter",
+   "query_key": "azure_ip",
+   "severity": "High",
+   "sources": [
+    "resource"
+   ],
+   "techniques": [
+    "T1552"
+   ],
+   "where": [
+    {
+     "is": [
+      "category",
+      "AuditEvent"
+     ]
+    }
+   ]
+  },
+  "honey-directory-object-changed": {
+   "decoys": [
+    {
+     "field": "audit_target_id",
+     "kind": "entra_object"
+    }
+   ],
+   "description": "A honey user, application or service principal planted by decoys/decoy.py was changed more than an hour after it was planted: enabled, given a new password or secret, given a role or permission, or deleted. Nobody has a reason to touch these objects, and an intruder who found the credentials may try to make them usable. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Honey user or application changed",
+   "planter": "after_planting",
+   "query_key": "audit_actor_ip",
+   "severity": "High",
+   "sources": [
+    "audit"
+   ],
+   "techniques": [
+    "T1098.001"
+   ],
+   "where": [
+    {
+     "is": [
+      "category",
+      "AuditLogs"
+     ]
+    },
+    {
+     "not": {
+      "contains": [
+       "operation",
+       "_Get",
+       "_List"
+      ]
+     }
+    }
+   ]
+  },
+  "honey-document-touched": {
+   "decoys": [
+    {
+     "field": "o365_file",
+     "kind": "m365_document"
+    }
+   ],
+   "description": "A file whose name is a honey document planted by decoys/decoy.py was opened, previewed, downloaded, synced, copied, moved or renamed in SharePoint or OneDrive. The upload is left out. Nothing legitimate reads this file, so treat the account as compromised or misused, then watch for the honey user and honey application that the file names. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Honey document opened, downloaded or copied",
+   "query_key": "o365_ip",
+   "severity": "High",
+   "sources": [
+    "o365"
+   ],
+   "techniques": [
+    "T1213.002",
+    "T1552.001"
+   ],
+   "where": [
+    {
+     "is": [
+      "o365_workload",
+      "SharePoint",
+      "OneDrive"
+     ]
+    },
+    {
+     "not": {
+      "is": [
+       "o365_operation",
+       "FileUploaded"
+      ]
+     }
+    },
+    {
+     "not": {
+      "is": [
+       "o365_user",
+       "app@sharepoint"
+      ]
+     }
+    }
+   ]
+  },
+  "honey-key-vault-accessed": {
+   "decoys": [
+    {
+     "below": true,
+     "field": "resource_id",
+     "kind": "azure_keyvault"
+    }
+   ],
+   "description": "A decoy Key Vault planted by decoys/decoy.py received a request for its contents: secrets, keys or certificates listed or read, or a refused attempt. Nothing legitimate uses this vault. The honey application is the only identity with read access, and its secret exists only in the honey documents, so a request as that application means someone took the secret from a document and followed it here. A request from any other identity means someone is browsing vaults they found. The Secrets column lists which made-up secrets were read; treat their names as seen by the intruder. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Request to a decoy Key Vault",
+   "planter": "not_planter",
+   "query_key": "azure_ip",
+   "severity": "High",
+   "sources": [
+    "resource"
+   ],
+   "techniques": [
+    "T1580",
+    "T1078.004"
+   ],
+   "where": [
+    {
+     "is": [
+      "category",
+      "AuditEvent"
+     ]
+    },
+    {
+     "not": {
+      "starts": [
+       "operation",
+       "Vault"
+      ]
+     }
+    },
+    {
+     "not": {
+      "is": [
+       "operation",
+       "Authentication"
+      ]
+     }
+    }
+   ]
+  },
+  "honey-sql-server-login": {
+   "decoys": [
+    {
+     "below": true,
+     "field": "resource_id",
+     "kind": "azure_sql"
+    },
+    {
+     "field": "sql_login",
+     "kind": "sql_login"
+    }
+   ],
+   "description": "Someone tried to log in to a decoy Azure SQL server planted by decoys/decoy.py, or tried its bait login on any audited SQL server. Nothing legitimate connects to the decoy server, and the bait login exists only in the decoy Key Vault, the honey documents and the decoy files, so a try with it means someone took a connection string and followed it. The bait login does not work, so these are failed logins; a successful one would mean someone has the server's admin credentials. Logins and ClientIp say who tried and from where. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Login attempt on a decoy SQL server",
+   "query_key": "sql_client_ip",
+   "severity": "High",
+   "sources": [
+    "resource"
+   ],
+   "techniques": [
+    "T1552",
+    "T1078.004"
+   ],
+   "where": [
+    {
+     "is": [
+      "category",
+      "SQLSecurityAuditEvents"
+     ]
+    },
+    {
+     "starts": [
+      "sql_action",
+      "DBAF",
+      "DBAS"
+     ]
+    }
+   ]
+  },
+  "honey-storage-accessed": {
+   "decoys": [
+    {
+     "below": true,
+     "field": "resource_id",
+     "kind": "azure_storage"
+    }
+   ],
+   "description": "A decoy storage account planted by decoys/decoy.py received a blob request (a listing, a read, or a refused attempt), or someone listed its account keys or made a SAS for it. Nothing legitimate uses this account. Its key exists only in the decoy Key Vault, the honey documents and the decoy files, and the honey application is the only identity with read access. A request with the account key, or as the honey application, means someone followed a stolen secret here. A request as any other identity means someone is browsing storage they found. The Items column lists which decoy blobs were touched. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Request to a decoy storage account",
+   "planter": "not_planter",
+   "query_key": "azure_ip",
+   "severity": "High",
+   "sources": [
+    "resource",
+    "activity"
+   ],
+   "techniques": [
+    "T1580",
+    "T1552",
+    "T1078.004"
+   ],
+   "where": [
+    {
+     "or": [
+      {
+       "is": [
+        "category",
+        "StorageRead",
+        "StorageWrite",
+        "StorageDelete"
+       ]
+      },
+      {
+       "is": [
+        "operation",
+        "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+        "MICROSOFT.STORAGE/STORAGEACCOUNTS/REGENERATEKEY/ACTION",
+        "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION",
+        "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "honey-user-sign-in-attempt": {
+   "decoys": [
+    {
+     "field": "signin_upn",
+     "kind": "entra_user"
+    }
+   ],
+   "description": "Someone tried to sign in as a honey user planted by decoys/decoy.py. The account is disabled and nothing uses it, so an attempt means its name was taken from the directory or from a honey document. The Results column holds the sign-in result codes. Find what else the source address did, and who opened the honey document. Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+   "name": "Sign-in attempt on a honey user",
+   "query_key": "azure_ip",
+   "severity": "High",
+   "sources": [
+    "signin"
+   ],
+   "techniques": [
+    "T1110",
+    "T1078.004",
+    "T1552.001"
+   ],
+   "where": [
+    {
+     "is": [
+      "category",
+      "SignInLogs",
+      "NonInteractiveUserSignInLogs"
+     ]
+    }
+   ]
+  }
+ },
+ "settings": {
+  "fields": {
+   "audit_actor_ip": [
+    "properties.initiatedBy.user.ipAddress"
+   ],
+   "audit_target_id": [
+    "properties.targetResources.id"
+   ],
+   "aws_access_key": [
+    "userIdentity.accessKeyId"
+   ],
+   "aws_action": [
+    "eventName"
+   ],
+   "aws_ip": [
+    "sourceIPAddress"
+   ],
+   "aws_service": [
+    "eventSource"
+   ],
+   "aws_target_user": [
+    "requestParameters.userName"
+   ],
+   "azure_ip": [
+    "callerIpAddress"
+   ],
+   "caller": [
+    "identity.claim.upn",
+    "identity.claim.appid",
+    "identity.requester.upn",
+    "identity.requester.appId",
+    "identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn",
+    "identity.claims.appid"
+   ],
+   "category": [
+    "category"
+   ],
+   "keyvault_item": [
+    "properties.id"
+   ],
+   "o365_file": [
+    "SourceFileName"
+   ],
+   "o365_ip": [
+    "ClientIP"
+   ],
+   "o365_operation": [
+    "Operation"
+   ],
+   "o365_user": [
+    "UserId"
+   ],
+   "o365_workload": [
+    "Workload"
+   ],
+   "operation": [
+    "operationName"
+   ],
+   "resource_id": [
+    "resourceId"
+   ],
+   "signin_app_id": [
+    "properties.appId"
+   ],
+   "signin_upn": [
+    "properties.userPrincipalName"
+   ],
+   "sql_action": [
+    "properties.action_id"
+   ],
+   "sql_client_ip": [
+    "properties.client_ip"
+   ],
+   "sql_login": [
+    "properties.server_principal_name"
+   ]
+  },
+  "indexes": {
+   "activity": "azure-*",
+   "audit": "azure-*",
+   "cloudtrail": "cloudtrail-*",
+   "o365": "o365-*",
+   "resource": "azure-*",
+   "signin": "azure-*"
+  },
+  "keyword_suffix": ".keyword",
+  "rule": {
+   "alert": [
+    "debug"
+   ],
+   "realert": {
+    "minutes": 15
+   }
+  },
+  "timestamp_field": "@timestamp"
+ }
+}
+""")
+# END ELASTALERT TEMPLATES
+
+ELASTALERT_PRIORITY = {"High": 1, "Medium": 2, "Low": 3, "Informational": 4}
+ELASTALERT_PARAMS = ["decoy_rule", "decoy_id", "decoy_kinds", "decoy_name", "chain_id", "mitre_attack"]
+ELASTALERT_HEADER = "# Decoy rule for ElastAlert. Written by decoy.py export --elastalert"
+
+
+def elastalert_settings(path=None):
+    """The built-in settings, with a settings file's keys over them (indexes, fields and rule one level deep)."""
+    out = json.loads(json.dumps(ELASTALERT["settings"]))
+    if path:
+        mine = json.loads(Path(path).read_text(encoding="utf-8"))
+        for key, value in mine.items():
+            if key.startswith("_"):
+                continue
+            if isinstance(value, dict) and isinstance(out.get(key), dict):
+                out[key].update(value)
+            else:
+                out[key] = value
+    for name, fields in out["fields"].items():
+        if isinstance(fields, str):
+            out["fields"][name] = [fields]
+    return out
+
+
+class Query:
+    """Turns a template's conditions into OpenSearch query DSL. Every match ignores case, as in the other rule sets, so
+    the fields must be keyword fields: with dynamic mapping that is the .keyword sub-field, which keyword_suffix adds."""
+
+    def __init__(self, settings):
+        self.s = settings
+
+    def fields(self, name, keyword=True):
+        if name not in self.s["fields"]:
+            sys.exit(f"The ElastAlert settings name no field for {name}.")
+        suffix = self.s.get("keyword_suffix", "") if keyword else ""
+        return [f + suffix for f in self.s["fields"][name]]
+
+    @staticmethod
+    def any_of(clauses):
+        return clauses[0] if len(clauses) == 1 else {"bool": {"should": clauses, "minimum_should_match": 1}}
+
+    def term(self, field, value):
+        return self.any_of([{"term": {f: {"value": value, "case_insensitive": True}}} for f in self.fields(field)])
+
+    def below(self, field, value):
+        """The value itself, or anything under it as a path: a resource id with /blobServices/default after it, or a
+        secret with its version."""
+        return self.any_of([c for f in self.fields(field) for c in (
+            {"term": {f: {"value": value, "case_insensitive": True}}},
+            {"prefix": {f: {"value": value + "/", "case_insensitive": True}}})])
+
+    def build(self, cond):
+        (op, arg), = cond.items()
+        if op in ("is", "starts", "contains"):
+            field, values = arg[0], arg[1:]
+            out = []
+            for f in self.fields(field):
+                for v in values:
+                    if op == "is":
+                        out.append({"term": {f: {"value": v, "case_insensitive": True}}})
+                    elif op == "starts":
+                        out.append({"prefix": {f: {"value": v, "case_insensitive": True}}})
+                    else:
+                        out.append({"wildcard": {f: {"value": "*" + re.sub(r"([*?\\])", r"\\\1", v) + "*", "case_insensitive": True}}})
+            return self.any_of(out)
+        if op == "not":
+            return {"bool": {"must_not": [self.build(arg)]}}
+        if op == "or":
+            return self.any_of([self.build(c) for c in arg])
+        if op == "and":
+            return {"bool": {"filter": [self.build(c) for c in arg]}}
+        if op == "exists":
+            return self.any_of([{"exists": {"field": f}} for f in self.fields(arg, keyword=False)])
+        raise ValueError(f"unknown condition {op}")
+
+
+def hour_after(stamp):
+    return (dt.datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ") + dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def yaml_text(value, indent=0):
+    """YAML for rule files, without PyYAML: block style, every string quoted as JSON (a JSON string is a YAML one)."""
+    pad = " " * indent
+    key = lambda k: k if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k) else json.dumps(k)  # noqa: E731
+    if value == {} or value == []:
+        return pad + json.dumps(value)
+    lines = []
+    if isinstance(value, dict):
+        for k, v in value.items():
+            if isinstance(v, (dict, list)) and v:
+                lines.append(f"{pad}{key(k)}:")
+                lines.append(yaml_text(v, indent + 2))
+            else:
+                lines.append(f"{pad}{key(k)}: {yaml_text(v).strip()}")
+    elif isinstance(value, list):
+        for v in value:
+            if isinstance(v, (dict, list)) and v:
+                inner = yaml_text(v, indent + 2)
+                lines.append(f"{pad}- {inner.lstrip()}")
+            else:
+                lines.append(f"{pad}- {yaml_text(v).strip()}")
+    elif isinstance(value, bool):
+        lines.append(pad + ("true" if value else "false"))
+    elif value is None:
+        lines.append(pad + "null")
+    elif isinstance(value, (int, float)):
+        lines.append(pad + json.dumps(value))
+    else:
+        lines.append(pad + json.dumps(str(value), ensure_ascii=False))
+    return "\n".join(lines)
+
+
+def elastalert_rules(rows, settings):
+    """{file name: rule} for the planted set: one rule for each decoy that a rule template matches."""
+    q = Query(settings)
+    ts = settings.get("timestamp_field", "@timestamp")
+    out = {}
+    for stem, t in sorted(ELASTALERT["rules"].items()):
+        kinds = {d["kind"]: d for d in t["decoys"]}
+        by_decoy = collections.OrderedDict()
+        for row in rows:
+            if row[1] in kinds:
+                by_decoy.setdefault(row[2], []).append(dict(zip(LOOKUP_FIELDS, row)))
+        for decoy_id, found in by_decoy.items():
+            first = found[0]
+            match = []
+            for r in found:
+                d = kinds[r["decoy_kind"]]
+                match.append(q.below(d["field"], r["decoy_key"]) if d.get("below") else q.term(d["field"], r["decoy_key"]))
+            flt = [q.build(c) for c in t["where"]] + [q.any_of(match)]
+            if t.get("planter") and first["planted_on"]:
+                after = hour_after(first["planted_on"])
+                if t["planter"] == "after_planting":
+                    flt.append({"range": {ts: {"gt": after}}})
+                elif first["planted_by"]:  # not_planter: the planting run itself, in its first hour
+                    flt.append({"bool": {"must_not": [{"bool": {"filter": [
+                        q.term("caller", first["planted_by"]), {"range": {ts: {"lt": after}}}]}}]}})
+            names = sorted({r["decoy_name"] for r in found})
+            rule = {
+                "name": f"Decoys - {t['name']} - {decoy_id}",
+                "description": t["description"],
+                "type": "any",
+                "index": ",".join(dict.fromkeys(settings["indexes"][s] for s in t["sources"])),
+                "timestamp_field": ts,
+                "priority": ELASTALERT_PRIORITY.get(t["severity"], 2),
+                "filter": flt,
+                "query_key": q.fields(t["query_key"], keyword=False)[0],
+                "decoy_rule": t["name"], "decoy_id": decoy_id, "decoy_kinds": sorted({r["decoy_kind"] for r in found}),
+                "decoy_name": names[0] if len(names) == 1 else names, "chain_id": first["chain_id"],
+                "mitre_attack": t["techniques"],
+                "include_rule_params_in_matches": ELASTALERT_PARAMS,
+            }
+            rule.update(settings.get("rule", {}))
+            out[f"decoys-{stem}-{decoy_id}.yaml"] = rule
+    return out
+
+
+def write_elastalert(folder, rows, settings):
+    """Write the rule files, and delete the files an earlier export wrote there, so a removed decoy loses its rule."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    rules = elastalert_rules(rows, settings)
+    old = [p for p in folder.glob("decoys-*.yaml") if p.read_text(encoding="utf-8").startswith(ELASTALERT_HEADER) and p.name not in rules]
+    for p in old:
+        p.unlink()
+    for name, rule in rules.items():
+        (folder / name).write_text(f"{ELASTALERT_HEADER}: {rule['decoy_rule']}, {rule['decoy_id']}.\n"
+                                   "# Run export again after every plant or remove. Do not edit here.\n" + yaml_text(rule) + "\n",
+                                   encoding="utf-8")
+    return rules, old
+
+
 def export(args):
-    """Write the planted set as a Splunk lookup and as Elasticsearch bulk lines for the decoy-assets lookup index, the
-    same rows the plant step puts in the Sentinel watchlist."""
+    """Write the planted set as a Splunk lookup, as Elasticsearch bulk lines for the decoy-assets lookup index, the same
+    rows the plant step puts in the Sentinel watchlist, and as ElastAlert rules for OpenSearch with the decoys in them."""
     state = getattr(args, "_state", None) or json.loads(Path(args.state).read_text(encoding="utf-8"))
     rows = watchlist_rows(state["plan"], state)
     if args.splunk:
@@ -889,8 +1525,12 @@ def export(args):
                 f.write(json.dumps({"index": {"_index": args.elastic_index, "_id": f"{row[1]}:{row[0]}"}}) + "\n")
                 f.write(json.dumps(dict(zip(LOOKUP_FIELDS, row))) + "\n")
         print(f"  Elasticsearch bulk file {args.elastic}: {len(rows)} rows for the {args.elastic_index} lookup index.")
-    if not (args.splunk or args.elastic):
-        sys.exit("Give --splunk decoy_assets.csv, --elastic decoy-assets.ndjson or both.")
+    if getattr(args, "elastalert", None):
+        rules, old = write_elastalert(args.elastalert, rows, elastalert_settings(args.elastalert_settings))
+        print(f"  ElastAlert rules in {args.elastalert}: {len(rules)} rule files"
+              + (f", {len(old)} from an earlier export deleted" if old else "") + ". Put them in your rules_folder.")
+    if not (args.splunk or args.elastic or getattr(args, "elastalert", None)):
+        sys.exit("Give --splunk decoy_assets.csv, --elastic decoy-assets.ndjson, --elastalert DIR, or more than one.")
 
 
 def plant_vault(az, args, sub, v, state, save, plan):
@@ -1331,11 +1971,14 @@ def main():
                                 "Microsoft Cloud Services add-on or the Elastic Azure Logs integration; a resource id works too")
             p.add_argument("--event-hub-rule", default="RootManageSharedAccessKey",
                            help="the namespace's authorization rule with Manage, Send and Listen (default RootManageSharedAccessKey)")
-    e = sub.add_parser("export", help="write the planted set as a Splunk lookup and an Elasticsearch lookup index")
+    e = sub.add_parser("export", help="write the planted set as a Splunk lookup, an Elasticsearch lookup index or ElastAlert rules")
     e.add_argument("--state", default="decoy-state.json")
     e.add_argument("--splunk", metavar="CSV", help="file for the Splunk lookup, such as decoy_assets.csv")
     e.add_argument("--elastic", metavar="NDJSON", help="file of _bulk lines, such as decoy-assets.ndjson")
     e.add_argument("--elastic-index", default=ELASTIC_INDEX, help=f"lookup index name (default {ELASTIC_INDEX})")
+    e.add_argument("--elastalert", metavar="DIR", help="folder for ElastAlert rule files for OpenSearch, one per decoy and rule")
+    e.add_argument("--elastalert-settings", metavar="JSON",
+                   help="your index patterns and field names for the ElastAlert rules (see decoys/elastalert/settings.json)")
     sub.add_parser("pools", help="print the built-in word pools as JSON")
     args = ap.parse_args()
 
