@@ -380,6 +380,10 @@ FRAMEWORKS = {
         "aliases": [],
         "description": "Multi-agent vulnerability research and weaponization tool that Google's GTIG found on an exposed staging server (November 16, 2026): it compares web application code before and after a patch, drafts an exploit and runs it without a person. No public code; known from two comment strings in its environment file.",
         "own_actor": "exploit_agent operators"},
+    "clpz": {"name": "CLPZ", "sid": 3813480, "created": "2026_12_09",
+        "aliases": [],
+        "description": "Private automated intrusion and fraud kit that names itself CLPZ in its user agents, gateway routes and file markers, seen in a seven-week intrusion against a Brazilian government agency in late 2026; no public code, console or report, and every signal comes from the intrusion telemetry of the responding team.",
+        "own_actor": "CLPZ operators"},
 }
 ZEEK_TYPES = {"ipv4": "Intel::ADDR", "ipv6": "Intel::ADDR", "md5": "Intel::FILE_HASH", "domain": "Intel::DOMAIN", "user_agent": "Intel::SOFTWARE", "sha256": "Intel::FILE_HASH", "url": "Intel::URL"}
 

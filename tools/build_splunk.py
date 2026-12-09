@@ -111,6 +111,7 @@ FRAMEWORKS = {
     "cochise": ("Cochise", "#A42932", "", "Research prototype that drives an assumed-breach attack on an Active Directory lab."),
     "deadend-cli": ("Deadend CLI", "#2A38BF", "", "Black-box web pentest agent: a Bun terminal UI driving a Python agent with sandboxed tools."),
     "ares": ("Ares", "#1769D0", "", "Dreadnode's Rust multi-agent platform that chains impacket, NetExec and certipy to attack Active Directory."),
+    "clpz": ("CLPZ", "#C0392B", "", "Private automated intrusion and fraud kit, known only from the telemetry of the intrusion where it was seen."),
     "prompt-packs": ("Offensive prompt packs", "#B0A8B9", "", "Skill files, subagents and jailbreak prompts that turn a coding agent into an attack tool."),
     "behaviors": ("AI agent behaviors", "#D9DEE5", "", "What points at an AI agent whatever the framework: agent CLIs running attack tools, model APIs, machine-speed bursts."),
     "general": ("General intrusion", "#AEB6C2", "", "Intrusion steps seen in agent attacks that any attacker takes: sprays, web shells, Kerberoasting, callbacks."),

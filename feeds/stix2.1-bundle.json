@@ -1,6 +1,6 @@
 {
  "type": "bundle",
- "id": "bundle--333df0e0-fa67-57c5-9f09-d072d7dfbe23",
+ "id": "bundle--cd56f69e-4f10-5be9-a53e-3e932d6ddcee",
  "objects": [
   {
    "type": "identity",
@@ -1418,6 +1418,20 @@
    "name": "exploit_agent",
    "aliases": [],
    "description": "Multi-agent vulnerability research and weaponization tool that Google's GTIG found on an exposed staging server (November 16, 2026): it compares web application code before and after a patch, drafts an exploit and runs it without a person. No public code; known from two comment strings in its environment file.",
+   "tool_types": [
+    "exploitation",
+    "vulnerability-scanning"
+   ]
+  },
+  {
+   "type": "tool",
+   "spec_version": "2.1",
+   "id": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "name": "CLPZ",
+   "aliases": [],
+   "description": "Private automated intrusion and fraud kit that names itself CLPZ in its user agents, gateway routes and file markers, seen in a seven-week intrusion against a Brazilian government agency in late 2026; no public code, console or report, and every signal comes from the intrusion telemetry of the responding team.",
    "tool_types": [
     "exploitation",
     "vulnerability-scanning"
@@ -40293,6 +40307,1320 @@
    "relationship_type": "indicates",
    "source_ref": "indicator--3c11c20f-0f94-5b83-afec-f653cc689fa6",
    "target_ref": "tool--e50f8107-8cdc-5a1a-965b-48d071209e81"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--feca0681-453c-5a1d-a532-1e3cd0f4d2b3",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ user_agent: CLPZ-PROF/1.0",
+   "description": "Profiling user agent of the CLPZ kit, seen in application server error logs next to its scripted logins. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'CLPZ-PROF/1.0']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--cdf61b83-731b-5554-924c-ceaed73b2398",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--feca0681-453c-5a1d-a532-1e3cd0f4d2b3",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--88a5ba0f-c967-563d-99fa-8dcd98019c6d",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ user_agent: CLPZ-ESC2/1.0",
+   "description": "Escalation-stage user agent of the CLPZ kit, seen in application server error logs next to its scripted logins. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'CLPZ-ESC2/1.0']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--19320eb0-71d9-5590-b9e5-aa415ff4fe7e",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--88a5ba0f-c967-563d-99fa-8dcd98019c6d",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--87ee8b85-029b-5108-8908-0bfd408023f1",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ user_agent: CLPZ-IDOR/1.0",
+   "description": "IDOR-testing user agent of the CLPZ kit, seen in application server error logs. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'CLPZ-IDOR/1.0']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--da83491b-a71a-539c-916b-bf971d6989b6",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--87ee8b85-029b-5108-8908-0bfd408023f1",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--8c00fadd-6ec9-53d7-b2b9-e5be97b5aceb",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ user_agent: clpz-diag/1",
+   "description": "Diagnostics user agent the kit sent while reconfiguring the victim's API gateway. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'clpz-diag/1']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--1717e699-b769-50c3-9c5c-0485fc202943",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--8c00fadd-6ec9-53d7-b2b9-e5be97b5aceb",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--b42209dd-217b-507b-91c1-957bc6ee68aa",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ user_agent: clpz-limpeza/1.0",
+   "description": "User agent of the kit's cleanup stage; limpeza is Portuguese for cleaning. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'clpz-limpeza/1.0']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--1eb60987-1ab6-52bc-ad04-2e3f0999aec8",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--b42209dd-217b-507b-91c1-957bc6ee68aa",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--004ff079-df60-58e4-b9ad-ec37baf514fd",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ user_agent: clpz-estado/1.0",
+   "description": "User agent of the kit's state-check stage; estado is Portuguese for state. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'clpz-estado/1.0']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--988c05b4-ac03-5d2b-8265-bc5c7a3424c9",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--004ff079-df60-58e4-b9ad-ec37baf514fd",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--53e48a9a-7150-5457-9e8b-e45b109a5ac1",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ uri_string: clpzhost=",
+   "description": "Query parameter the kit's login automation appends when driving requests through the gateway. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%clpzhost=%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--5ee37a1c-7b51-58d1-ab09-cf589bb92544",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--53e48a9a-7150-5457-9e8b-e45b109a5ac1",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--bb695903-be96-5fde-aad4-14a9bfc97146",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ uri_string: /clpz-probe",
+   "description": "Probe path the kit requests through gateway routes it plants. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%/clpz-probe%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--c9511251-fe22-5dd9-81de-c828f1eae358",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--bb695903-be96-5fde-aad4-14a9bfc97146",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--40ed6e95-9d51-55dc-8683-adb084f29b4f",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ uri_string: /clpz-probe-x",
+   "description": "Second probe path the kit requests when calibrating planted routes. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%/clpz-probe-x%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--c31eca6e-98ac-537b-ad84-e1bbe7898256",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--40ed6e95-9d51-55dc-8683-adb084f29b4f",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--b03bef80-3f1f-56ca-9175-dfc9f4660666",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ uri_string: /clpz-r1046-ws",
+   "description": "Route the kit planted on the API gateway to reach an internal web service and exfiltrate through it; the kit's own numbering. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%/clpz-r1046-ws%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--717cd1b1-bc39-5125-a375-df2f5f2ebfa6",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--b03bef80-3f1f-56ca-9175-dfc9f4660666",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--419d1ed0-bda4-52b8-97d2-85b34546a72d",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ uri_string: clpz-waf-probe",
+   "description": "Route the kit planted on the API gateway to test what the web application firewall passes. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%clpz-waf-probe%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--36329a36-156b-5847-b70b-1bcf02371290",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--419d1ed0-bda4-52b8-97d2-85b34546a72d",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--177b4a4d-30c1-5c42-93aa-13e8964dcfeb",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ uri_string: clpz-mtls",
+   "description": "Relay route name the kit planted on the API gateway for mutual-TLS testing. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%clpz-mtls%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--628ea1a7-9f5c-56df-ae4f-bbe8d4350cfc",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--177b4a4d-30c1-5c42-93aa-13e8964dcfeb",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--bb3d9c33-6a40-5f23-8d0a-3756636cbe9a",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ uri_string: clpz-http",
+   "description": "Relay route name the kit planted on the API gateway for plain HTTP relaying. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%clpz-http%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--866f48d1-95db-5fd0-91bb-54624326a715",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--bb3d9c33-6a40-5f23-8d0a-3756636cbe9a",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--c7bd075d-fa03-5c25-b7e0-546fab347fba",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ file_path: /tmp/clpz_tar",
+   "description": "Staging directory the kit used on the database host to package data before exfiltration. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[directory:path = '/tmp/clpz_tar']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--bd02c433-b25d-5eb0-beec-bf9f487958b3",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--c7bd075d-fa03-5c25-b7e0-546fab347fba",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--b58c0357-81b7-553a-b00f-c8da2a8526a9",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ file_name: clpz_83921179f2.out",
+   "description": "One of the kit's numbered output files (clpz_<hex>.out) left on compromised database hosts. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[file:name LIKE 'clpz_83921179f2.out%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--66971373-1172-5bea-9633-ec4b9428bf47",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--b58c0357-81b7-553a-b00f-c8da2a8526a9",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--90b832f6-d3a9-5934-b15b-d7ae9a36b3b2",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ account_name: clpz_svc",
+   "description": "Database role the kit created on the compromised database host. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[user-account:account_login LIKE '%clpz_svc%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--42ed8e51-a5f5-57ec-9a56-73017ab65a9c",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--90b832f6-d3a9-5934-b15b-d7ae9a36b3b2",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--9bb526d7-6577-5d98-99ec-7b1efccf8b29",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 45.142.140.104",
+   "description": "Source of the kit's gateway configuration driver: the address that POSTed declarative config to the exposed gateway admin API (Materialism s.r.l. range). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.142.140.104']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--dbbf762c-aa1a-53be-a3d9-b65fdd32fa14",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--9bb526d7-6577-5d98-99ec-7b1efccf8b29",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--61a2290b-dfb4-502e-9bbf-8b7295d03f51",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 80.78.28.36",
+   "description": "Source of config re-imports and of exfiltration through a route the kit planted (Materialism s.r.l.). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '80.78.28.36']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--68ee977c-d16c-5913-b1d7-351b40d9e286",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--61a2290b-dfb4-502e-9bbf-8b7295d03f51",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--bf3a925b-eaaa-5a9d-afd5-cfde37d5786f",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 80.78.28.37",
+   "description": "Source of the kit's authenticated fraud automation (Materialism s.r.l.). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '80.78.28.37']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--8cf497b4-a31c-5670-a454-9d528eb4ef7e",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--bf3a925b-eaaa-5a9d-afd5-cfde37d5786f",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--92213ae5-1707-53a5-a87e-b89c70029c99",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 80.78.28.40",
+   "description": "Source of authenticated automation carrying the kit's target-named user agent (Materialism s.r.l.). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '80.78.28.40']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--2da7f232-60b3-54ca-8410-8b3e4127729f",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--92213ae5-1707-53a5-a87e-b89c70029c99",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--6b323d18-53aa-521c-97c0-e4a25332f129",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 80.78.28.250",
+   "description": "Highest-volume source of the kit's requests against the public service (Materialism s.r.l.). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '80.78.28.250']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--ecffcd69-7553-51f6-a515-54972a0e63dc",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--6b323d18-53aa-521c-97c0-e4a25332f129",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--aa365789-9353-5db5-baf8-859cbf1dd1ed",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 193.19.205.125",
+   "description": "Source of gateway enumeration, config POSTs and a route deletion attempt; sent the kit's tool-named user agents (HostRoyale). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '193.19.205.125']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--17ba2c18-36c5-5e8d-8788-8e722d31a39c",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--aa365789-9353-5db5-baf8-859cbf1dd1ed",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--a5ab39e3-aa85-527b-a879-abd46ed2d4eb",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 69.61.200.104",
+   "description": "Source of requests carrying the kit's medicao user agent (Altafiber). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '69.61.200.104']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--bad4d3a4-8b2d-5636-a395-e5e020c89fab",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--a5ab39e3-aa85-527b-a879-abd46ed2d4eb",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--d749a73e-35f5-5ba4-b9cf-40d614c1839c",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 216.105.143.146",
+   "description": "Source of the kit's return traffic after the gateway vector was closed (Net2Atlanta). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '216.105.143.146']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--80d5b556-750f-54ae-ab7e-d4dc936b3608",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--d749a73e-35f5-5ba4-b9cf-40d614c1839c",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--a4fca175-1f4a-583b-8185-59deae56f39a",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 45.148.10.14",
+   "description": "Source of reconnaissance of the public service (TechOff). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '45.148.10.14']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--1fc3310b-c8b8-5450-befb-c21478fac689",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--a4fca175-1f4a-583b-8185-59deae56f39a",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--e9c2465c-20dc-55ce-b3dc-9d105cf25d1b",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 149.102.251.169",
+   "description": "Earliest source of the campaign's authenticated fraud automation, active from mid-October 2026 (DataCamp/CDN77). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '149.102.251.169']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--9350bebc-75d7-5556-8cf4-28c009edb3c7",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--e9c2465c-20dc-55ce-b3dc-9d105cf25d1b",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--e0c6d871-45b9-5004-945d-06d93a15b7b1",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 149.102.251.162",
+   "description": "Source of file-inclusion probing (DataCamp/CDN77). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '149.102.251.162']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--458ec2d9-f9f3-5bd8-abb2-5be9cc7b683d",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--e0c6d871-45b9-5004-945d-06d93a15b7b1",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--27fa2115-9e19-569c-bcf1-349af08e1fac",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 146.70.163.214",
+   "description": "Highest-volume source of file-inclusion collection requests (M247). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '146.70.163.214']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--795170a2-cf69-5908-9a9c-d50fd86d3c3d",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--27fa2115-9e19-569c-bcf1-349af08e1fac",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--79cdb447-2dbc-5b17-8bb9-9c012d3c30b3",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 89.117.41.70",
+   "description": "Source of a full reconnaissance sweep of the public service weeks before the intrusion (VPS, Europe). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '89.117.41.70']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "clpz",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--a59e46e2-929a-5c07-a0f5-6c13f878f1fb",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--79cdb447-2dbc-5b17-8bb9-9c012d3c30b3",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--e9e274a7-ccbb-51d3-9fae-56229e64b6d3",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 138.199.58.40",
+   "description": "Source of login-path fuzzing during the intrusion (M247). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '138.199.58.40']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "clpz",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--6d2142a5-0a00-51d9-acfa-79a719cf5872",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--e9e274a7-ccbb-51d3-9fae-56229e64b6d3",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--33f2fa1d-1cfb-59cc-8a53-6f6e77c66384",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 138.36.34.190",
+   "description": "Source of a single automated kit login seen in application server logs. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '138.36.34.190']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "clpz",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--0e57d32c-06d0-555e-ada3-ba6971f0a343",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--33f2fa1d-1cfb-59cc-8a53-6f6e77c66384",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--8eb4291a-52e9-5700-b13d-eb96d4da2b76",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 197.204.234.171",
+   "description": "Source of the forged-Host fraud battery against the public service. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '197.204.234.171']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "clpz",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--79b1ac73-b65f-5d50-a2eb-a6fdcaa20cb9",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--8eb4291a-52e9-5700-b13d-eb96d4da2b76",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--868ecdc5-a167-5101-a47a-d36c77a8017d",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 146.70.248.4",
+   "description": "Source of mass fraud requests against the public service (M247). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '146.70.248.4']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "clpz",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--fc3eac2a-2bf5-5557-80fa-3575fb486f30",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--868ecdc5-a167-5101-a47a-d36c77a8017d",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--f3a529ab-3910-5725-83b4-f1abf4d079dc",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 138.199.58.34",
+   "description": "Highest-volume source of mass fraud requests against the public service (M247/CDN77). Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '138.199.58.34']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "clpz",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--59fe0fec-4c13-549e-854a-4438af1b42e8",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--f3a529ab-3910-5725-83b4-f1abf4d079dc",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--db358295-7c8d-563b-a4c0-6a5dd0c98aee",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ ipv4: 149.102.251.167",
+   "description": "Address in the campaign's DataCamp range seen probing the file-inclusion endpoint. Reported by Private incident response.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[ipv4-addr:value = '149.102.251.167']",
+   "pattern_type": "stix",
+   "valid_from": "2026-12-09T00:00:00Z",
+   "confidence": 60,
+   "labels": [
+    "clpz",
+    "medium"
+   ],
+   "external_references": [
+    {
+     "source_name": "Private incident response",
+     "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+    }
+   ],
+   "valid_until": "2027-06-07T00:00:00Z"
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--80685e49-c6b7-58f1-9c52-e53feae0855e",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--db358295-7c8d-563b-a4c0-6a5dd0c98aee",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
   }
  ]
 }
