@@ -131,7 +131,7 @@ The capture is test traffic written from the framework source code and published
 | [Ares](frameworks/ares) | 4 | 1 | 9 | 6 | 6 | intel | 20 |
 | [Offensive prompt packs](frameworks/prompt-packs) |  |  | 4 |  | 8 | intel | 25 |
 | [exploit_agent](frameworks/exploit-agent) | | | | | 1 | | |
-| [CLPZ](frameworks/clpz) | 3 | 1 | 2 |  |  | intel | 42 |
+| [CLPZ](frameworks/clpz) | 2 | 1 | 3 |  |  | intel | 49 |
 | [AutoCVE](frameworks/autocve) | | | | 2 | | script | |
 | [LuaN1aoAgent](frameworks/luan1aoagent) | | | | 4 | | script | |
 | [AI agent behaviors](behaviors) | 10 | 4 | 11 | 56 | | package | |
@@ -155,7 +155,7 @@ CISA's alert of November 30, 2026, [Defending Against Malicious Use of Agentic O
 | [Strix](frameworks/strix) | Python AI pentest agent that runs teams of agents in a Kali sandbox, on any model | The retail card-theft campaign Gambit reported, where it found the flaws Cairn exploited |
 | [Hermes Agent](frameworks/hermes) | A legitimate general-purpose agent turned into an attack console: approvals off, a bundled jailbreak skill, red-team personas | The Gambit retail operator, the Carbonato Docker botnet, and Thailand's Ministry of Finance |
 | [Agent Zero](frameworks/agent-zero) | General-purpose agent in a Kali container with a built-in hacker profile and an open web UI | Threat-actor experimentation GTIG reported, with no published indicators |
-| [CLPZ](frameworks/clpz) | Private automated intrusion and fraud kit with no public code, known only from the telemetry of the intrusion where it was seen | One intrusion against a Brazilian government agency (private incident response, October to December 2026) |
+| [CLPZ](frameworks/clpz) | Open-source AI pentest agent ([clpzcode](https://github.com/clpzbug/clpzcode)) and the strings it left in one intrusion | clpzcode source; one intrusion against a Brazilian government agency (private incident response, October to December 2026) |
 | [RedAmon](frameworks/redamon) | Self-hosted penetration testing platform: a web console, a recon pipeline and an agent that exploits from a Kali sandbox with Metasploit | No public report of use in an attack. Covered from its source code |
 | [Xalgorix](frameworks/xalgorix) | Go binary with a web dashboard whose agent tests web applications and APIs without approval steps and re-exploits each finding | No public report of use in an attack. Covered from its source code |
 | [Pentest Swarm AI](frameworks/pentestswarm) | Go command-line tool that runs recon, exploit and report agents over about 40 security tools | No public report of use in an attack. Covered from its source code |

@@ -1,6 +1,18 @@
 # What CLPZ leaves behind
 
-CLPZ has no public source code, console or report. Every signal below comes from the telemetry of one intrusion against a Brazilian government agency (October to December 2026): web and proxy access logs, application server logs, the API gateway's admin logs, and artifacts on the database host. The `Seen in` column says which. Signals marked *not in the CSV* are too generic or too weak for a feed and are for hunting and triage only.
+The first section is from the public [clpzcode](https://github.com/clpzbug/clpzcode) source at commit [`5721e23`](https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408). The rest comes from the telemetry of one intrusion against a Brazilian government agency (October to December 2026): web and proxy access logs, application server logs, the API gateway's admin logs, and artifacts on the database host. The `Seen in` column says which. Signals marked *not in the CSV* are too generic or too weak for a feed and are for hunting and triage only.
+
+## From the clpzcode source
+
+Fixed strings the agent sends on its own, whoever runs it.
+
+| Signal | Meaning | Source |
+|---|---|---|
+| `Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode)` | WebFetch user agent when a non-Anthropic model provider is set. The version is hardcoded to 99.0.0 at build | [`src/utils/http.ts:57-63`](https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/utils/http.ts#L57-L63), [`scripts/build.ts:145`](https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/scripts/build.ts#L145) |
+| `cachebust=clpztest1`, `clpzcloak=safe&clpzcloak=clpzevil1`, `clpzcloak=1;clpzevil2=1`, body `clpzfatget=clpztest1` | Cache-poisoning probes | [`CachePoisoningTool.ts:298-309`](https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/CachePoisoningTool/CachePoisoningTool.ts#L298-L309) |
+| `clpzPP9x` | Prototype-pollution marker, in JSON bodies and in `__proto__[clpzPP9x]=polluted` query strings | [`PrototypePollutionTool.ts:52-66`](https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/PrototypePollutionTool/PrototypePollutionTool.ts#L52-L66) |
+| `code_challenge=clpzPlainChallenge123456789` | OAuth PKCE downgrade test, with `code_challenge_method=plain` | [`OAuthTool.ts:269`](https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/OAuthTool/OAuthTool.ts#L269) |
+| `clpzXX7k` | Example reflection marker in the agent's prompt; the model often reuses examples | [`cyberRiskInstruction.ts:115`](https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/constants/cyberRiskInstruction.ts#L115) |
 
 ## User agents
 

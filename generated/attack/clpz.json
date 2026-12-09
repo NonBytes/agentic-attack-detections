@@ -36,9 +36,9 @@
    "techniqueID": "T1078"
   },
   {
-   "comment": "KQL hunt: CLPZ kit URI and route markers in web and proxy logs; KQL hunt: CLPZ kit user agents in web and proxy logs; KQL hunt: Repeated declarative-config imports into an API gateway admin API; Sentinel analytics: CLPZ kit user agent or route markers reached a web server; Sigma: CLPZ Kit URI Markers in Web Server Logs",
+   "comment": "KQL hunt: CLPZ kit URI and route markers in web and proxy logs; KQL hunt: CLPZ kit user agents in web and proxy logs; Sentinel analytics: CLPZ kit user agent or route markers reached a web server; Sigma: CLPZ Kit URI Markers in Web Server Logs",
    "enabled": true,
-   "score": 5,
+   "score": 4,
    "showSubtechniques": true,
    "techniqueID": "T1190"
   },
@@ -50,9 +50,9 @@
    "techniqueID": "T1595"
   },
   {
-   "comment": "KQL hunt: CLPZ kit user agents in web and proxy logs; Sentinel analytics: CLPZ kit user agent or route markers reached a web server; Sigma: CLPZ Kit User Agents in Web Server Logs",
+   "comment": "KQL hunt: CLPZ kit user agents in web and proxy logs; Sentinel analytics: CLPZ kit user agent or route markers reached a web server; Sigma: CLPZ Kit User Agents in Web Server Logs; Sigma: clpzcode Probe Markers in Web Server Logs",
    "enabled": true,
-   "score": 3,
+   "score": 4,
    "showSubtechniques": true,
    "techniqueID": "T1595.002"
   }

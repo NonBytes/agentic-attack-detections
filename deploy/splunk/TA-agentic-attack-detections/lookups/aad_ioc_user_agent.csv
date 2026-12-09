@@ -178,3 +178,4 @@ match,value,type,confidence,framework,actor,source,review_by
 *clpz-diag/1*,clpz-diag/1,user_agent,high,clpz,CLPZ operators,Private incident response,
 *clpz-limpeza/1.0*,clpz-limpeza/1.0,user_agent,high,clpz,CLPZ operators,Private incident response,
 *clpz-estado/1.0*,clpz-estado/1.0,user_agent,high,clpz,CLPZ operators,Private incident response,
+*Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode)*,Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode),user_agent,high,clpz,CLPZ operators,ThreatDefence review of the clpzcode source code,

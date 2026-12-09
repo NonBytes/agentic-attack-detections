@@ -1,6 +1,6 @@
 {
  "type": "bundle",
- "id": "bundle--caf2e460-ee37-51cc-810d-da5dfb53632c",
+ "id": "bundle--d1672310-026f-53c8-89cf-dea752a3d3b3",
  "objects": [
   {
    "type": "identity",
@@ -41620,6 +41620,154 @@
    "modified": "2026-11-21T00:00:00.000Z",
    "relationship_type": "indicates",
    "source_ref": "indicator--db358295-7c8d-563b-a4c0-6a5dd0c98aee",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--715f495d-88bc-5939-b6dc-a063b21f9b1f",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ user_agent: Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode)",
+   "description": "clpzcode WebFetch user agent when a non-Anthropic model provider is set; version hardcoded to 99.0.0 at build (src/utils/http.ts:57, scripts/build.ts:145). Reported by ThreatDefence review of the clpzcode source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[network-traffic:extensions.'http-request-ext'.request_header.'User-Agent' = 'Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode)']",
+   "pattern_type": "stix",
+   "valid_from": "2026-06-05T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "ThreatDefence review of the clpzcode source code",
+     "url": "https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/utils/http.ts#L57-L63"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--e37aaed4-b390-5a84-8daa-e2e2a87ab724",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--715f495d-88bc-5939-b6dc-a063b21f9b1f",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--afa84312-6bf4-5904-b284-d1f1cbc74dbf",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ uri_string: cachebust=clpztest1",
+   "description": "Query parameter of clpzcode's unkeyed-parameter cache-poisoning probe (src/tools/CachePoisoningTool/CachePoisoningTool.ts:298). Reported by ThreatDefence review of the clpzcode source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%cachebust=clpztest1%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-06-05T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "ThreatDefence review of the clpzcode source code",
+     "url": "https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/CachePoisoningTool/CachePoisoningTool.ts#L298"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--7871fade-f2b4-54c2-8ac8-33d105bf489a",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--afa84312-6bf4-5904-b284-d1f1cbc74dbf",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--8fb83f83-347c-582f-83fc-a04c5b9c4723",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ uri_string: clpzcloak=",
+   "description": "Parameter-cloaking cache-poisoning probe of clpzcode: clpzcloak=safe&clpzcloak=clpzevil1 and clpzcloak=1;clpzevil2=1 (CachePoisoningTool.ts:308-309). Reported by ThreatDefence review of the clpzcode source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%clpzcloak=%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-06-05T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "ThreatDefence review of the clpzcode source code",
+     "url": "https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/CachePoisoningTool/CachePoisoningTool.ts#L308-L309"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--16cf39bf-16c1-55aa-b5b2-dc4b76a31215",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--8fb83f83-347c-582f-83fc-a04c5b9c4723",
+   "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
+  },
+  {
+   "type": "indicator",
+   "spec_version": "2.1",
+   "id": "indicator--4b777f1d-f3c9-5f89-9632-fd6337bfc449",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "created_by_ref": "identity--cfb32124-d0d1-5d3a-8537-b5b8d8c30a0d",
+   "name": "CLPZ uri_string: clpzPlainChallenge123456789",
+   "description": "code_challenge value of clpzcode's OAuth PKCE downgrade test, sent with code_challenge_method=plain (OAuthTool.ts:269). Reported by ThreatDefence review of the clpzcode source code.",
+   "indicator_types": [
+    "malicious-activity"
+   ],
+   "pattern": "[url:value LIKE '%clpzPlainChallenge123456789%']",
+   "pattern_type": "stix",
+   "valid_from": "2026-06-05T00:00:00Z",
+   "confidence": 85,
+   "labels": [
+    "clpz",
+    "high"
+   ],
+   "external_references": [
+    {
+     "source_name": "ThreatDefence review of the clpzcode source code",
+     "url": "https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/OAuthTool/OAuthTool.ts#L269"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--96baad7a-3342-5dc1-b1f8-4a2f5b2688aa",
+   "created": "2026-11-21T00:00:00.000Z",
+   "modified": "2026-11-21T00:00:00.000Z",
+   "relationship_type": "indicates",
+   "source_ref": "indicator--4b777f1d-f3c9-5f89-9632-fd6337bfc449",
    "target_ref": "tool--31088d5c-8363-5b8c-be33-f7d64073c0d6"
   }
  ]

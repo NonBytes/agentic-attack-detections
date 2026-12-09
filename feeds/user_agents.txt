@@ -11,6 +11,7 @@ CLPZ-ESC2/1.0
 CLPZ-IDOR/1.0
 CLPZ-PROF/1.0
 Claude-User (claude-code/2.1.98; +https://support.anthropic.com/)
+Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode)
 CyberStrikeAI-Docker-build
 CyberStrikeAI/1.0
 CyberStrikeAI/1.7.11

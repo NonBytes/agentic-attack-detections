@@ -2,7 +2,7 @@
 
 Part of [Agentic Attack Detections](../../README.md). Shared indicators and feeds live at the repository root; the rules for behaviors that every agentic framework shows are in [`behaviors/`](../../behaviors).
 
-**CLPZ** is a private, target-specific intrusion and fraud kit with no public code, no console and no report. Everything in this folder comes from the telemetry of one real intrusion: a seven-week campaign against a Brazilian government agency in October to December 2026, shared in sanitized form by the responding team. The kit names itself in its user agents (`CLPZ-PROF/1.0`, `clpz-diag/1`), in the routes it planted on the victim's API gateway (`clpz-r1046-ws`, `clpz-mtls`), in a multipart boundary (`clpzdecla…`) and in marker files (`__clpz_negative_…`). The victim is described by shape only; its name, addresses and hostnames are withheld.
+**CLPZ** is the name an AI pentest agent leaves in its traffic. The agent is [clpzcode](https://github.com/clpzbug/clpzcode), published by clpzbug in June 2026: an open-source command-line agent that takes a target and runs recon, exploitation and privilege-escalation chains with xAI, OpenAI, Gemini or Ollama models. Its built-in probes carry fixed `clpz` markers, which the [probe-marker rule](sigma/web/web_clpz_clpzcode_probe_markers.yml) matches. Most of this folder comes from the telemetry of one real intrusion: a seven-week campaign against a Brazilian government agency in October to December 2026, shared in sanitized form by the responding team. The kit names itself in its user agents (`CLPZ-PROF/1.0`, `clpz-diag/1`), in the routes it planted on the victim's API gateway (`clpz-r1046-ws`, `clpz-mtls`), in a multipart boundary (`clpzdecla…`) and in marker files (`__clpz_negative_…`). The victim is described by shape only; its name, addresses and hostnames are withheld.
 
 The campaign in one paragraph: reconnaissance of the public web service, then scripted fraud against it from rotating addresses; a file-inclusion flaw in a report endpoint as the foothold into application servers; a backdoored login flow driven by automation on a short heartbeat; persistence planted by importing a crafted declarative config into the API gateway's exposed admin API, creating routes that relayed to internal services; code execution on the database host through a superuser database account; and data staged under `/tmp` before exfiltration through one of the planted routes.
 
@@ -10,7 +10,7 @@ The campaign in one paragraph: reconnaissance of the public web service, then sc
 |---|---|
 | Actors | Not attributed beyond the kit's own name. Addresses across at least eight hosting providers and Brazilian residential ISPs |
 | Platforms | Web server, proxy and gateway logs; Sigma and KQL |
-| Status | Experimental. Built from one intrusion's telemetry, not from code or a recorded run |
+| Status | Experimental. The campaign strings are from one intrusion's telemetry; the probe markers and WebFetch user agent are from the clpzcode source at commit `5721e23` |
 
 ## What CLPZ leaves behind
 
@@ -30,8 +30,8 @@ The short version. The full list, with where each signal was seen, is in [source
 
 | Folder | Contents |
 |---|---|
-| [`sigma/web/`](sigma/web) | The kit's user agents; its URI and route markers |
-| [`sentinel/hunting/`](sentinel/hunting) | User agents; URI and route markers; repeated declarative-config imports into a gateway admin API |
+| [`sigma/web/`](sigma/web) | The kit's user agents; its URI and route markers; clpzcode's probe markers |
+| [`sentinel/hunting/`](sentinel/hunting) | User agents; URI, route and probe markers |
 | [`sentinel/analytics/`](sentinel/analytics) | One scheduled rule over the user-agent and URI markers |
 | [`zeek/intel/`](zeek/intel) | Intel framework file generated from the CSV |
 | [`suricata/`](suricata) | Address rules generated from the CSV |
@@ -47,7 +47,7 @@ Indicators go in [`../../iocs/indicators.csv`](../../iocs/indicators.csv) with `
 
 ## Limits
 
-- One intrusion, no code. The strings are operator-chosen and can change in the next campaign; the behaviors (route planting through an exposed admin API, marker-name calibration, heartbeat automation, address rotation) are the durable part.
+- The campaign strings come from one intrusion and are not in the public clpzcode code. They are operator-chosen and can change in the next campaign; the behaviors (route planting through an exposed admin API, marker-name calibration, heartbeat automation, address rotation) are the durable part.
 - The exact target-named user agents (`CLPZ-<target>-WEB/2.0` and `clpz-<target>/1.0`) are withheld because they carry the victim's system name. The `CLPZ-` and `clpz-` prefix rules match them.
 - The generic user agent `medicao` (Portuguese for measurement) and `python-requests` are context, not indicators: too common to alert on.
 - Low-confidence addresses may be compromised residential proxies rather than the operator's own infrastructure.
