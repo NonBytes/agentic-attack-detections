@@ -1,8 +1,8 @@
 # Decoys
 
-Bait for Microsoft Entra ID, Microsoft 365, Azure Key Vault, Azure Storage, Azure SQL and AWS, with a Microsoft Sentinel, Splunk and Elastic rule for every bite. An attacking agent that reads a credentials file and tries what is in it tells you it is there.
+Bait for Microsoft Entra ID, Microsoft 365, Azure Key Vault, Azure Storage, Azure SQL and AWS, with a Microsoft Sentinel, Splunk, Elastic and OpenSearch (ElastAlert) rule for every bite. An attacking agent that reads a credentials file and tries what is in it tells you it is there.
 
-Nothing here is a fixed decoy. `decoy.py` rolls a set that is unique to you: names, job titles, file names, file contents and document dates come from word pools and a seed, and it can copy the naming pattern of your own users. The rules match a list of the planted decoys that the script fills (a Sentinel watchlist, a Splunk lookup or an Elasticsearch lookup index), so no rule depends on a name.
+Nothing here is a fixed decoy. `decoy.py` rolls a set that is unique to you: names, job titles, file names, file contents and document dates come from word pools and a seed, and it can copy the naming pattern of your own users. The rules match a list of the planted decoys that the script fills (a Sentinel watchlist, a Splunk lookup or an Elasticsearch lookup index), so no rule depends on a name. ElastAlert has no lookup, so for OpenSearch the script writes your decoys into the rules themselves.
 
 ## What a set holds
 
@@ -48,7 +48,7 @@ Add `--storage 1` for a decoy storage account. `--learn` reads the storage accou
 python3 decoy.py plant --workspace <workspace> --resource-group <resource group>
 ```
 
-For Splunk or Elastic, send the decoys' logs to the event hub your add-on or integration reads instead of, or as well as, a workspace (see [Splunk and Elastic](#splunk-and-elastic)):
+For Splunk, Elastic or OpenSearch, send the decoys' logs to the event hub your add-on, integration or pipeline reads instead of, or as well as, a workspace (see [Splunk and Elastic](#splunk-and-elastic)):
 
 ```bash
 python3 decoy.py plant --event-hub <namespace>/<event hub>
@@ -118,6 +118,26 @@ Then import [`deploy/elastic-rules.ndjson`](deploy/elastic-rules.ndjson) in Secu
 - The diagnostic settings use the namespace's `RootManageSharedAccessKey` rule unless you give `--event-hub-rule`. You need the right to list that rule's keys (Owner or Contributor on the namespace does it).
 - If you run `plant` with neither, it stops and names the hubs your Entra ID diagnostic settings already stream to, which is usually the one to use.
 - Honey users, applications, documents and AWS keys need nothing extra: their events come through the tenant-wide Entra ID, Microsoft 365 and CloudTrail feeds you already collect.
+
+## OpenSearch with ElastAlert
+
+The same ten rules come as [ElastAlert 2](https://github.com/jertel/elastalert2) rules for OpenSearch. ElastAlert cannot join a lookup, so `export` writes the decoys into the rules: one rule file for each decoy and rule, named `decoys-<rule>-<decoy id>.yaml`, whose query names that decoy and whose alerts carry its id and chain (as `rule_param_decoy_id` and `rule_param_chain_id`, through `include_rule_params_in_matches`).
+
+```bash
+python3 decoy.py export --elastalert rules/
+python3 decoy.py export --elastalert rules/ --elastalert-settings my-opensearch.json
+```
+
+Copy the files into ElastAlert's `rules_folder`; ElastAlert loads new and changed rule files without a restart. Run `export` again after every `plant` or `remove`: it rewrites the folder's `decoys-*.yaml` files and deletes those of removed decoys, and leaves every other file alone.
+
+**Settings.** The rules name what they read in words of their own (`category`, `signin_upn`, `caller` and so on). [`elastalert/settings.json`](elastalert/settings.json) turns those words into index patterns and field names, and gives the options every rule gets, such as `alert` and `realert`. Its defaults read the records as the sources write them, with dynamic mapping: Entra ID, Azure resource and activity logs as diagnostic settings write them to an event hub, one record per document, CloudTrail as in its S3 files and Microsoft 365 audit records as the Management Activity API returns them, in `azure-*`, `cloudtrail-*` and `o365-*`, with the time of the record in `@timestamp`. If your pipeline renames fields, uses other indexes or sends alerts somewhere other than ElastAlert's log, write a file with only the keys that differ and pass it with `--elastalert-settings`. A field may be one name or a list of names, any of which can match. That file changes when you add or move a log source, never when a decoy is added.
+
+- Every match ignores case, as in the other rule sets, so it needs keyword fields: `keyword_suffix` (default `.keyword`, the sub-field dynamic mapping makes) is added to every field name. Set it to `""` if your mapping makes the fields keywords themselves.
+- The rules need OpenSearch 2 or later (for `case_insensitive` on term, prefix and wildcard queries).
+- `timestamp_field` is the field ElastAlert reads time from. If your pipeline records when it ingested each record, use that: Microsoft 365 records can arrive hours late, behind ElastAlert's window.
+- `realert` (default 15 minutes) is per rule and source address, so one intruder touching one decoy raises one alert per quarter hour.
+
+**Where the logs go.** As for Splunk and Elastic: give `plant` the event hub your pipeline reads with `--event-hub`.
 
 ## What you need
 

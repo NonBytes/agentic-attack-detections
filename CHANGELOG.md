@@ -17,6 +17,10 @@ Fixes from testing 2.15.1 against [AIR-DS-2026-001](https://huggingface.co/datas
   - The build fails if a search is renamed without being listed, because a rename silently turns off a search enabled by name. Every shipped name is kept in `deploy/splunk/shipped-search-names.txt`.
   - The README explains how to update the app, and how to refresh the indicator lookups between releases.
 
+New in the decoys:
+
+- **Decoys for OpenSearch with ElastAlert**, a fourth rule set next to Microsoft Sentinel, Splunk and Elastic. ElastAlert has no lookup join, so `decoy.py export --elastalert DIR` writes each tenant's decoys into the rules: one [ElastAlert 2](https://github.com/jertel/elastalert2) rule per decoy and rule, which carries the decoy's id and chain in every alert. The templates are in [`decoys/elastalert/rules/`](decoys/elastalert/rules), and `decoys/build.py` writes them into `decoy.py`, which stays one file. Index patterns and field names come from [`decoys/elastalert/settings.json`](decoys/elastalert/settings.json), which reads the raw records by default; `--elastalert-settings` takes a file of your own, so a pipeline's names live in one file that changes with a log source, not with a decoy. A Sentinel decoy rule without an ElastAlert template now fails the build, and a new CI job runs every rule in OpenSearch 2.19 with ElastAlert 2.32 over the same raw records as the Splunk and Elastic tests.
+
 ## 2.15.1, December 9, 2026
 
 The addresses and example user agent from the FBI's December 5 public service announcement on agentic attacks with ARTEX and similar frameworks, in the indicators, feeds and rules.

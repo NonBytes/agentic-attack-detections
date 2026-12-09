@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the decoy rules for Microsoft Sentinel, Splunk and Elastic.
+"""Build the decoy rules for Microsoft Sentinel, Splunk, Elastic and OpenSearch with ElastAlert.
 
     python3 decoys/build.py                     # write the files below
     python3 decoys/build.py --check             # fail if any of them is not what this script writes
@@ -8,8 +8,12 @@
 decoys/deploy/sentinel.json is the analytics rules and hunting queries for the decoys, as one ARM template.
 decoys/splunk/TA-decoys/default/savedsearches.conf and app.conf make the Splunk app, from decoys/splunk/searches/*.spl.
 decoys/deploy/elastic-rules.ndjson is the Kibana Security rules, from decoys/elastic/esql/*.esql, for one import.
-Each Splunk search and ES|QL query has the stem of its Sentinel rule, and takes its name, description, severity and
-ATT&CK techniques from it, so the three stay one set.
+The ElastAlert rule templates in decoys/elastalert/rules/*.json and the default settings in decoys/elastalert/settings.json
+go into decoys/decoy.py itself, between its ELASTALERT TEMPLATES markers, because ElastAlert has no lookup join:
+`decoy.py export --elastalert` writes each tenant's decoys into the rules, and decoy.py must stay one file.
+Each Splunk search, ES|QL query and ElastAlert template has the stem of its Sentinel rule, and takes its name,
+description, severity and ATT&CK techniques from it, so the four stay one set. A Sentinel rule without all three
+fails the build, and so the --check in CI.
 
 Reads decoys/sentinel/analytics/*.yaml and decoys/sentinel/hunting/*.kql and uses the same conversion as
 tools/build_sentinel.py. The template carries no watchlist: decoys/decoy.py fills DECOY_ASSETS in each tenant with that
@@ -35,6 +39,10 @@ SPLUNK = bs.ROOT / "decoys" / "splunk"
 APP = "TA-decoys"
 ELASTIC = bs.ROOT / "decoys" / "elastic"
 ELASTIC_OUT = bs.ROOT / "decoys" / "deploy" / "elastic-rules.ndjson"
+ELASTALERT = bs.ROOT / "decoys" / "elastalert"
+DECOY_PY = bs.ROOT / "decoys" / "decoy.py"
+BEGIN = "# BEGIN ELASTALERT TEMPLATES."
+END = "# END ELASTALERT TEMPLATES"
 SPLUNK_SEVERITY = {"Informational": 2, "Low": 3, "Medium": 4, "High": 5}
 KIBANA_SEVERITY = {"Informational": ("low", 21), "Low": ("low", 21), "Medium": ("medium", 47), "High": ("high", 73)}
 HEADER = (f"# Decoy searches for Splunk. Built by decoys/build.py from {bs.REPO} (decoys/).\n"
@@ -181,10 +189,64 @@ def elastic_rules():
     return out
 
 
+def public(d):
+    """The keys of a template or settings file without its notes (keys that start with an underscore)."""
+    return {k: v for k, v in d.items() if not k.startswith("_")}
+
+
+def elastalert_templates():
+    """The ElastAlert templates with each Sentinel rule's name, description, severity and techniques, and the default
+    settings: what decoy.py's ELASTALERT holds."""
+    rules = sentinel_rules()
+    found = port(ELASTALERT / "rules", ".json", [s for s, _ in rules])
+    settings = public(json.loads((ELASTALERT / "settings.json").read_text(encoding="utf-8")))
+    out = {}
+    for stem, d in rules:
+        t = public(json.loads(found[stem]))
+        for source in t["sources"]:
+            if source not in settings["indexes"]:
+                raise SystemExit(f"decoys/elastalert/rules/{stem}.json: no index for source {source} in settings.json")
+        names = [c[0] for c in walk(t["where"])] + [x["field"] for x in t["decoys"]] + [t["query_key"]]
+        if t.get("planter") == "not_planter":
+            names.append("caller")
+        missing = sorted(set(names) - set(settings["fields"]))
+        if missing:
+            raise SystemExit(f"decoys/elastalert/rules/{stem}.json: settings.json names no field for {', '.join(missing)}")
+        out[stem] = {**t, "name": d["name"], "description": " ".join(d["description"].split()), "severity": d["severity"],
+                     "techniques": list(d.get("relevantTechniques", []))}
+    return {"settings": settings, "rules": out}
+
+
+def walk(conditions):
+    """The field-and-values lists of every is, starts and contains condition."""
+    for c in conditions:
+        (op, arg), = c.items()
+        if op in ("is", "starts", "contains"):
+            yield arg
+        elif op == "not":
+            yield from walk([arg])
+        elif op in ("or", "and"):
+            yield from walk(arg)
+        elif op == "exists":
+            yield [arg]
+
+
+def decoy_py():
+    """decoys/decoy.py with the ElastAlert templates written in."""
+    text = DECOY_PY.read_text(encoding="utf-8")
+    start, end = text.index(BEGIN), text.index(END)
+    line_end = text.index("\n", start) + 1
+    body = json.dumps(elastalert_templates(), indent=1, ensure_ascii=False, sort_keys=True)
+    if '"""' in body:
+        raise SystemExit("an ElastAlert template holds three double quotes, which cannot go in decoy.py")
+    return text[:line_end] + f'ELASTALERT = json.loads(r"""\n{body}\n""")\n' + text[end:]
+
+
 def outputs():
     """{path: text} of every file this script writes."""
     files = {OUT: json.dumps(build(), indent=2, ensure_ascii=False) + "\n",
-             ELASTIC_OUT: "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in elastic_rules())}
+             ELASTIC_OUT: "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in elastic_rules()),
+             DECOY_PY: decoy_py()}
     for name, text in splunk_files().items():
         files[SPLUNK / APP / name] = text
     return files

@@ -331,6 +331,45 @@ with tempfile.TemporaryDirectory() as tmp:
           len(lines) == 2 * len(wl) and all(a["index"]["_index"] == "decoy-assets" for a in lines[::2])
           and [list(d.values()) for d in lines[1::2]] == wl and len({a["index"]["_id"] for a in lines[::2]}) == len(wl))
 
+# export --elastalert writes one ElastAlert rule per decoy and rule, with the decoy in its query and in every alert, and
+# a settings file changes the indexes and fields without touching the rules.
+import yaml  # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    state_file = Path(tmp) / "decoy-state.json"
+    state_file.write_text(json.dumps({"plan": pa, **sa}), encoding="utf-8")
+    mine = Path(tmp) / "td.json"
+    mine.write_text(json.dumps({"_about": "a note", "indexes": {"signin": "td-eventhub-*"}, "keyword_suffix": "",
+                                "fields": {"signin_upn": "upn"}, "rule": {"alert": ["post"], "http_post_url": "https://x.example"}}))
+    run = lambda *extra: subprocess.run([sys.executable, str(ROOT / "decoys" / "decoy.py"), "export", "--state", str(state_file),  # noqa: E731
+                                         "--elastalert", str(Path(tmp) / "rules"), *extra], cwd=tmp, env={"PATH": "/nonexistent"},
+                                        capture_output=True, text=True)
+    r = run()
+    files = sorted((Path(tmp) / "rules").glob("decoys-*.yaml"))
+    rules = {p.name: yaml.safe_load(p.read_text(encoding="utf-8")) for p in files}
+    kinds = {k: [row for row in wl if row[1] in {d["kind"] for d in t["decoys"]}] for k, t in decoy.ELASTALERT["rules"].items()}
+    want = sum(len({row[2] for row in v}) for v in kinds.values())
+    check("export --elastalert writes one rule per decoy and rule", r.returncode == 0 and len(rules) == want, f"{len(rules)} != {want} {r.stderr}")
+    check("every ElastAlert rule names its decoy in its query and passes the decoy's id and chain to the alert",
+          all(rr["type"] == "any" and rr["decoy_id"] in n and rr["chain_id"] == pa["chain_id"]
+              and {"decoy_id", "chain_id"} <= set(rr["include_rule_params_in_matches"]) and rr["alert"] == ["debug"]
+              and any(row[0] in json.dumps(rr["filter"]) for row in wl if row[2] == rr["decoy_id"]) for n, rr in rules.items()))
+    check("every ElastAlert match ignores case", all('"case_insensitive": true' in json.dumps(rr["filter"]) for rr in rules.values()))
+    (Path(tmp) / "rules" / "mine.yaml").write_text("name: someone else's rule\n")
+    r2 = run("--elastalert-settings", str(mine))
+    td = {p.name: yaml.safe_load(p.read_text(encoding="utf-8")) for p in (Path(tmp) / "rules").glob("decoys-*.yaml")}
+    signin = [rr for n, rr in td.items() if "sign-in-attempt" in n]
+    check("a settings file sets indexes, fields and alert options, and keeps the defaults it leaves out",
+          r2.returncode == 0 and signin and all(rr["index"] == "td-eventhub-*" and '"upn"' in json.dumps(rr["filter"])
+          and rr["alert"] == ["post"] and rr["realert"] == {"minutes": 15} for rr in signin)
+          and all(rr["index"] == "cloudtrail-*" for n, rr in td.items() if "aws" in n), r2.stderr)
+    state = json.loads(state_file.read_text(encoding="utf-8"))
+    state["plan"]["users"] = []
+    state_file.write_text(json.dumps(state), encoding="utf-8")
+    r3 = run()
+    left = {p.name for p in (Path(tmp) / "rules").glob("*.yaml")}
+    check("export --elastalert deletes the rules of removed decoys and leaves other files alone",
+          r3.returncode == 0 and "mine.yaml" in left and not any("sign-in-attempt" in n for n in left) and len(left) < len(td) + 1, r3.stderr)
+
 # The rules template is current, and every rule reads the watchlist in a way that deploys before the first row exists.
 sys.path.insert(0, str(ROOT / "decoys"))
 import build  # noqa: E402
@@ -338,7 +377,8 @@ built = json.dumps(build.build(), indent=2, ensure_ascii=False) + "\n"
 check("decoys/deploy/sentinel.json is current (run decoys/build.py)", built == (ROOT / "decoys" / "deploy" / "sentinel.json").read_text(encoding="utf-8"))
 stale = [str(path.relative_to(ROOT)) for path, text in build.outputs().items()
          if not path.exists() or path.read_text(encoding="utf-8") != text]
-check("the Splunk app and the Elastic rules are current, one of each per Sentinel rule (run decoys/build.py)", not stale, str(stale))
+check("the Splunk app, the Elastic rules and decoy.py's ElastAlert templates are current, one of each per Sentinel rule "
+      "(run decoys/build.py)", not stale, str(stale))
 esql = [r["query"] for r in build.elastic_rules()]
 check("every ES|QL rule reads the decoy-assets lookup index and ingest time",
       all("LOOKUP JOIN decoy-assets ON decoy_key" in q and "event.ingested" in q for q in esql))

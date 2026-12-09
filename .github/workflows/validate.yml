@@ -207,6 +207,25 @@ jobs:
         if: failure()
         run: docker logs aad-kibana 2>&1 | tail -80
 
+  # The decoy rules for OpenSearch with ElastAlert 2. A Sentinel decoy rule without an ElastAlert template already fails
+  # the validate job (decoys/tests/run_tests.py builds decoy.py's templates, one per Sentinel rule); this job runs them.
+  elastalert:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Start OpenSearch
+        run: |
+          docker run -d --name opensearch -p 9200:9200 -e discovery.type=single-node -e DISABLE_SECURITY_PLUGIN=true \
+            -e DISABLE_INSTALL_DEMO_CONFIG=true -e OPENSEARCH_JAVA_OPTS="-Xms1g -Xmx1g" opensearchproject/opensearch:2.19.3
+          docker pull -q jertel/elastalert2:2.32.0
+          for i in $(seq 1 60); do curl -sf http://localhost:9200 > /dev/null && break; sleep 5; done
+          curl -sf http://localhost:9200 || { docker logs opensearch | tail -50; exit 1; }
+      - name: Run the ElastAlert decoy rules over raw Azure, AWS and Microsoft 365 records
+        run: python decoys/tests/run_elastalert.py --opensearch http://localhost:9200 --image jertel/elastalert2:2.32.0
+
   waf-iac:
     runs-on: ubuntu-24.04
     steps:
