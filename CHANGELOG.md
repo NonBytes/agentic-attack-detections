@@ -8,6 +8,7 @@ Fixes from testing 2.15.1 against [AIR-DS-2026-001](https://huggingface.co/datas
 - **ARTEX hunt 26** (scripted clients signing in): adds `Python-urllib/`, `python-httpx/` and `aiohttp/`. 119 of the 151 sign-in attempts in the dataset came from `Python-urllib/3.12` through the Azure CLI client and were missed.
 - **Truncated Chrome user agent** (Suricata 3812601 and 3804013): no longer fires on Edge's network time requests (`/browsernetworktime/`), which send the same truncated user agent. 212 false positives in the dataset. Two near misses added.
 - **Indicator context**: MD5 `29efd64dd3c7fe1e2b022b7ad73a1ba5`, listed under CyberStrikeAI from Kaspersky's report, is a stock mimikatz build. Its context now says so, because it also turns up in the dataset as `mk.exe`.
+- **Sigma test events for the Cyber-AutoAgent and CAI rules** (14 rules), contributed by [Manoj7ar](https://github.com/Manoj7ar) in [#102](https://github.com/ThreatDefence/agentic-attack-detections/pull/102). They showed that the CAI session-log rule and the PentestGPT run-files rule never matched in Elasticsearch: a dash at the end of a regex character class is a range in Lucene, so the pattern was rejected. The dash now leads each class, with the same meaning in every backend.
 
 ## 2.15.1, December 9, 2026
 
