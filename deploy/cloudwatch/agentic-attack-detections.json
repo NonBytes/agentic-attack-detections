@@ -702,6 +702,46 @@
     }
    }
   },
+  "QueryClpzWebWebClpzUriMarkers": {
+   "Type": "AWS::Logs::QueryDefinition",
+   "Properties": {
+    "Name": "agentic-attack-detections/clpz/CLPZ Kit URI Markers in Web Server Logs",
+    "QueryString": "# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)\nparse @message /^(?<c_ip>\\S+) \\S+ (?<cs_username>\\S+) \\[(?<request_time>[^\\]]+)\\] \"(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?\" ]*)(?:\\?(?<cs_uri_query>[^\" ]*))? [^\"]*\" (?<sc_status>\\d{3}) \\S+(?: \"(?<cs_referer>[^\"]*)\" \"(?<cs_user_agent>[^\"]*)\")?/\n| filter (cs_uri_query like /(?i)clpzhost=/ or cs_uri_stem like /(?i)\\/clpz-/)\n| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message\n| sort @timestamp desc\n| limit 1000",
+    "LogGroupNames": {
+     "Fn::If": [
+      "HasAccessLogGroup",
+      [
+       {
+        "Ref": "AccessLogGroup"
+       }
+      ],
+      {
+       "Ref": "AWS::NoValue"
+      }
+     ]
+    }
+   }
+  },
+  "QueryClpzWebWebClpzUserAgents": {
+   "Type": "AWS::Logs::QueryDefinition",
+   "Properties": {
+    "Name": "agentic-attack-detections/clpz/CLPZ Kit User Agents in Web Server Logs",
+    "QueryString": "# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)\nparse @message /^(?<c_ip>\\S+) \\S+ (?<cs_username>\\S+) \\[(?<request_time>[^\\]]+)\\] \"(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?\" ]*)(?:\\?(?<cs_uri_query>[^\" ]*))? [^\"]*\" (?<sc_status>\\d{3}) \\S+(?: \"(?<cs_referer>[^\"]*)\" \"(?<cs_user_agent>[^\"]*)\")?/\n| filter cs_user_agent like /(?i)(?:^CLPZ-|^clpz-)/\n| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message\n| sort @timestamp desc\n| limit 1000",
+    "LogGroupNames": {
+     "Fn::If": [
+      "HasAccessLogGroup",
+      [
+       {
+        "Ref": "AccessLogGroup"
+       }
+      ],
+      {
+       "Ref": "AWS::NoValue"
+      }
+     ]
+    }
+   }
+  },
   "QueryCtfAgentWebWebCtfAgentCtfdClient": {
    "Type": "AWS::Logs::QueryDefinition",
    "Properties": {
@@ -2067,6 +2107,46 @@
    "Properties": {
     "Name": "agentic-attack-detections/clearwing/Clearwing Probe User Agents in Web Server Logs (WAF)",
     "QueryString": "# Log: AWS WAF logs (an aws-waf-logs-* log group)\nfilter @message like /(?i)(?:\"name\":\\s*\"(?i:user\\-agent)\",\\s*\"value\":\\s*\"(?:[^\"\\\\]|\\\\.)*Clearwing\\/1\\.0(?:[^\"\\\\]|\\\\.)*|\"name\":\\s*\"(?i:user\\-agent)\",\\s*\"value\":\\s*\"clearwing-asm\\/(?:[^\"\\\\]|\\\\.)*)/\n| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message\n| sort @timestamp desc\n| limit 1000",
+    "LogGroupNames": {
+     "Fn::If": [
+      "HasWafLogGroup",
+      [
+       {
+        "Ref": "WafLogGroup"
+       }
+      ],
+      {
+       "Ref": "AWS::NoValue"
+      }
+     ]
+    }
+   }
+  },
+  "WafQueryClpzWebWebClpzUriMarkers": {
+   "Type": "AWS::Logs::QueryDefinition",
+   "Properties": {
+    "Name": "agentic-attack-detections/clpz/CLPZ Kit URI Markers in Web Server Logs (WAF)",
+    "QueryString": "# Log: AWS WAF logs (an aws-waf-logs-* log group)\nfilter (httpRequest.args like /(?i)clpzhost=/ or httpRequest.uri like /(?i)\\/clpz-/)\n| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message\n| sort @timestamp desc\n| limit 1000",
+    "LogGroupNames": {
+     "Fn::If": [
+      "HasWafLogGroup",
+      [
+       {
+        "Ref": "WafLogGroup"
+       }
+      ],
+      {
+       "Ref": "AWS::NoValue"
+      }
+     ]
+    }
+   }
+  },
+  "WafQueryClpzWebWebClpzUserAgents": {
+   "Type": "AWS::Logs::QueryDefinition",
+   "Properties": {
+    "Name": "agentic-attack-detections/clpz/CLPZ Kit User Agents in Web Server Logs (WAF)",
+    "QueryString": "# Log: AWS WAF logs (an aws-waf-logs-* log group)\nfilter @message like /(?i)(?:\"name\":\\s*\"(?i:user\\-agent)\",\\s*\"value\":\\s*\"CLPZ-(?:[^\"\\\\]|\\\\.)*|\"name\":\\s*\"(?i:user\\-agent)\",\\s*\"value\":\\s*\"clpz-(?:[^\"\\\\]|\\\\.)*)/\n| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message\n| sort @timestamp desc\n| limit 1000",
     "LogGroupNames": {
      "Fn::If": [
       "HasWafLogGroup",

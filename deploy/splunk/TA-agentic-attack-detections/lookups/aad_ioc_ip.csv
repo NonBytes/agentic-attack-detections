@@ -264,3 +264,22 @@ match,value,type,confidence,framework,actor,source,review_by
 213.136.79.115/32,213.136.79.115,ipv4,medium,hermes,"Carbonato Docker botnet (Costa Rica, assessed)",ThreatDown,2027-03-21
 213.136.83.197/32,213.136.83.197,ipv4,medium,hermes,"Carbonato Docker botnet (Costa Rica, assessed)",ThreatDown,2027-03-21
 190.211.124.187/32,190.211.124.187,ipv4,medium,hermes,"Carbonato Docker botnet (Costa Rica, assessed)",ThreatDown,2027-03-21
+45.142.140.104/32,45.142.140.104,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+80.78.28.36/32,80.78.28.36,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+80.78.28.37/32,80.78.28.37,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+80.78.28.40/32,80.78.28.40,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+80.78.28.250/32,80.78.28.250,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+193.19.205.125/32,193.19.205.125,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+69.61.200.104/32,69.61.200.104,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+216.105.143.146/32,216.105.143.146,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+45.148.10.14/32,45.148.10.14,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+149.102.251.169/32,149.102.251.169,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+149.102.251.162/32,149.102.251.162,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+146.70.163.214/32,146.70.163.214,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+89.117.41.70/32,89.117.41.70,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+138.199.58.40/32,138.199.58.40,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+138.36.34.190/32,138.36.34.190,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+197.204.234.171/32,197.204.234.171,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+146.70.248.4/32,146.70.248.4,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+138.199.58.34/32,138.199.58.34,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+149.102.251.167/32,149.102.251.167,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07

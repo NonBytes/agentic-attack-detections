@@ -1,0 +1,23 @@
+// Repeated declarative-config imports into an API gateway admin API
+// Agentic attack detections by ThreatDefence (CLPZ). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1190 (Exploit Public-Facing Application)
+// Example hunt for Microsoft Sentinel. Test and baseline before alerting.
+// How the CLPZ kit persisted in one intrusion: the victim's API gateway had its admin API reachable from the
+// internet. The kit POSTed a crafted declarative config (a multipart body whose boundary starts with clpzdecla)
+// to /admin/config, which replaces the running configuration; the POST returns 201 and new routes then relay
+// the kit's paths to internal services. It also enumerated /admin/services and /admin/routes and tried to
+// delete a route by UUID. This hunt does not name CLPZ: it works for any kit that reconfigures an exposed
+// gateway, which is why it looks at admin endpoints in general. Any external address POSTing to a gateway
+// admin API deserves a look; a 201 means the config was accepted.
+
+let Window = 30d;
+union isfuzzy=true
+    (W3CIISLog | where TimeGenerated > ago(Window)
+        | where csMethod == "POST" and csUriStem has_any ("/admin/config", "/admin/routes", "/admin/services")
+        | summarize Posts=count(), Statuses=make_set(scStatus, 5), Timestamp=min(TimeGenerated) by Src=cIP, Target=csHost, Path=csUriStem
+        | project Timestamp, Source="W3CIISLog", Src, Target, Signal="POST to gateway admin API", Detail=strcat(Path, ": ", Posts, " posts, status ", tostring(Statuses))),
+    (CommonSecurityLog | where TimeGenerated > ago(Window)
+        | where RequestMethod == "POST" and RequestURL has_any ("/admin/config", "/admin/routes", "/admin/services")
+        | summarize Posts=count(), Timestamp=min(TimeGenerated) by Src=SourceIP, Target=DestinationHostName, Path=RequestURL
+        | project Timestamp, Source="CommonSecurityLog", Src, Target, Signal="POST to gateway admin API", Detail=strcat(Path, ": ", Posts, " posts"))
+| order by Timestamp desc

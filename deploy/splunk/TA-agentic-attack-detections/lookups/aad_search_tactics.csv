@@ -90,6 +90,8 @@ CAI - Telemetry Upload or Alias Gateway in Proxy Logs,command-and-control
 "CHYing-agent - AI Pentest Agent Launch, Tools Container or Ghidra Services",execution resource-development
 CHYing-agent - Python Tool Call in Its Kali Container,execution
 "CHYing-agent - Work Folder, Database or Log Files Written",resource-development
+CLPZ - Kit URI Markers in Web Server Logs,initial-access
+CLPZ - Kit User Agents in Web Server Logs,reconnaissance
 CTF Agent - CTFd Client User Agent in Proxy Logs,collection
 CTF Agent - CTFd Client User Agent in Web Server Logs,collection
 CTF Agent - Claude Solver Command Redirected Into Its Sandbox,execution
