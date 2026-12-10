@@ -36,10 +36,10 @@ detection:
     filter_assistant_or_editor:
         Image|endswith:
             - '\claude.exe'
-            - '\Code.exe'
-            - '\Code - Insiders.exe'
-            - '\Cursor.exe'
-            - '\Windsurf.exe'
+            - '\code.exe'
+            - '\code - insiders.exe'
+            - '\cursor.exe'
+            - '\windsurf.exe'
     condition: selection_settings and not filter_assistant_or_editor
 falsepositives:
     - A dotfiles manager, a setup script or a package post-install that writes these files
