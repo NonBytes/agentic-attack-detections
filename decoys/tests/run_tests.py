@@ -337,8 +337,8 @@ import yaml  # noqa: E402
 with tempfile.TemporaryDirectory() as tmp:
     state_file = Path(tmp) / "decoy-state.json"
     state_file.write_text(json.dumps({"plan": pa, **sa}), encoding="utf-8")
-    mine = Path(tmp) / "td.json"
-    mine.write_text(json.dumps({"_about": "a note", "indexes": {"signin": "td-eventhub-*"}, "keyword_suffix": "",
+    mine = Path(tmp) / "my-settings.json"
+    mine.write_text(json.dumps({"_about": "a note", "indexes": {"signin": "siem-eventhub-*"}, "keyword_suffix": "",
                                 "fields": {"signin_upn": "upn"}, "rule": {"alert": ["post"], "http_post_url": "https://x.example"}}))
     run = lambda *extra: subprocess.run([sys.executable, str(ROOT / "decoys" / "decoy.py"), "export", "--state", str(state_file),  # noqa: E731
                                          "--elastalert", str(Path(tmp) / "rules"), *extra], cwd=tmp, env={"PATH": "/nonexistent"},
@@ -356,19 +356,19 @@ with tempfile.TemporaryDirectory() as tmp:
     check("every ElastAlert match ignores case", all('"case_insensitive": true' in json.dumps(rr["filter"]) for rr in rules.values()))
     (Path(tmp) / "rules" / "mine.yaml").write_text("name: someone else's rule\n")
     r2 = run("--elastalert-settings", str(mine))
-    td = {p.name: yaml.safe_load(p.read_text(encoding="utf-8")) for p in (Path(tmp) / "rules").glob("decoys-*.yaml")}
-    signin = [rr for n, rr in td.items() if "sign-in-attempt" in n]
+    mine_rules = {p.name: yaml.safe_load(p.read_text(encoding="utf-8")) for p in (Path(tmp) / "rules").glob("decoys-*.yaml")}
+    signin = [rr for n, rr in mine_rules.items() if "sign-in-attempt" in n]
     check("a settings file sets indexes, fields and alert options, and keeps the defaults it leaves out",
-          r2.returncode == 0 and signin and all(rr["index"] == "td-eventhub-*" and '"upn"' in json.dumps(rr["filter"])
+          r2.returncode == 0 and signin and all(rr["index"] == "siem-eventhub-*" and '"upn"' in json.dumps(rr["filter"])
           and rr["alert"] == ["post"] and rr["realert"] == {"minutes": 15} for rr in signin)
-          and all(rr["index"] == "cloudtrail-*" for n, rr in td.items() if "aws" in n), r2.stderr)
+          and all(rr["index"] == "cloudtrail-*" for n, rr in mine_rules.items() if "aws" in n), r2.stderr)
     state = json.loads(state_file.read_text(encoding="utf-8"))
     state["plan"]["users"] = []
     state_file.write_text(json.dumps(state), encoding="utf-8")
     r3 = run()
     left = {p.name for p in (Path(tmp) / "rules").glob("*.yaml")}
     check("export --elastalert deletes the rules of removed decoys and leaves other files alone",
-          r3.returncode == 0 and "mine.yaml" in left and not any("sign-in-attempt" in n for n in left) and len(left) < len(td) + 1, r3.stderr)
+          r3.returncode == 0 and "mine.yaml" in left and not any("sign-in-attempt" in n for n in left) and len(left) < len(mine_rules) + 1, r3.stderr)
 
 # The rules template is current, and every rule reads the watchlist in a way that deploys before the first row exists.
 sys.path.insert(0, str(ROOT / "decoys"))
