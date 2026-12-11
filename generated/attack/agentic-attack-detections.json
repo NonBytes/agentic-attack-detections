@@ -1,5 +1,5 @@
 {
- "description": "1892 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "description": "1893 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
  "domain": "enterprise-attack",
  "gradient": {
   "colors": [
@@ -587,6 +587,13 @@
    "score": 6,
    "showSubtechniques": true,
    "techniqueID": "T1543.002"
+  },
+  {
+   "comment": "Sigma: AI Assistant or Editor Settings Written by Another Process",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1546"
   },
   {
    "comment": "KQL hunt: CyberStrikeAI implant persistence and the file names seen in real attacks; Sentinel analytics: CyberStrikeAI implant persistence; Sigma: NeuroSploit Beacon or Persistence on Linux; YARA: CyberStrikeAI_Persistence_Artifacts",
